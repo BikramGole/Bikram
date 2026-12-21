@@ -24,7 +24,7 @@ const BASE = 'http://127.0.0.1:4173';
  * 17. AGE DISPLAY (about)
  * 18. CONTACT PAGE LINKS
  * 19. PAGE TRANSITIONS
- * 20. PAGE MASCOT
+ * 20. CUSTOM CURSOR
  * 21. SENTRY (index only)
  * 22. AUDIO (name pronunciation)
  * 23. RESPONSIVE / MOBILE
@@ -578,11 +578,12 @@ test.describe('19. Page Transitions', () => {
     await expect(overlay).toBeVisible();
   });
 
-  test('19b: page mascot exists on all pages', async ({ page }) => {
+  test('19b: custom cursor initializes on all pages', async ({ page }) => {
     for (const p of ['/', '/about.html', '/contact.html']) {
       await page.goto(BASE + p);
-      const mascot = page.locator('#page-mascot');
-      await expect(mascot).toBeVisible();
+      const cursor = page.locator('#custom-cursor');
+      await expect(cursor).toHaveCount(1);
+      await expect(cursor.locator('img')).toHaveAttribute('src', /assets\/custommouse\.(webp|png)/);
     }
   });
 });
