@@ -53,7 +53,7 @@ test.describe('1. Routing & Navigation', () => {
     const aboutLinks = page.locator('nav a[href*="about"]');
     if (await aboutLinks.count() > 0) {
       await aboutLinks.first().click();
-      await page.waitForURL('**/about.html', { timeout: 5000 });
+      await page.waitForURL(/about\.html(?:\?.*)?$/, { timeout: 5000 });
       await expect(page).toHaveTitle(/About/);
     }
   });
@@ -141,6 +141,7 @@ test.describe('3. Header & Hamburger Menu', () => {
   });
 
   test('3b: hamburger toggle is present and clickable', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(BASE + '/');
     const ham = page.locator('.hamburger');
     await expect(ham).toBeVisible();
@@ -316,8 +317,9 @@ test.describe('9. Project Spotlight', () => {
     const cards = page.locator('.spotlight-card');
     const count = await cards.count();
     expect(count).toBeGreaterThanOrEqual(5);
+    await page.locator('.project-archive summary').click();
     
-    // All cards should have an h3
+    // Featured and archived cards should expose their project names
     for (let i = 0; i < count; i++) {
       const h3 = cards.nth(i).locator('h3');
       await expect(h3).toBeVisible();
