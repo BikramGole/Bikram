@@ -67,12 +67,12 @@ test.describe('1. Routing & Navigation', () => {
 
 // ─── 2. THEME SYSTEM ──────────────────────────────
 test.describe('2. Theme System', () => {
-  test('2a: default theme is neo on page load', async ({ page }) => {
+  test('2a: default theme is cosmic on page load', async ({ page }) => {
     await page.goto(BASE + '/');
     const theme = await page.evaluate(() => document.documentElement.dataset.theme);
     const bodyData = await page.evaluate(() => document.body.dataset.theme);
-    expect(theme || 'neo').toBe('neo');
-    expect(bodyData || 'neo').toBe('neo');
+    expect(theme || 'cosmic').toBe('cosmic');
+    expect(bodyData || 'cosmic').toBe('cosmic');
   });
 
   test('2b: theme cycle button works (clicks through N themes)', async ({ page }) => {
@@ -128,6 +128,13 @@ test.describe('2. Theme System', () => {
     const opsTheme = await page.textContent('#ops-theme');
     expect(opsTheme?.toLowerCase().trim()).toBe('mint');
   });
+
+  test('2g: existing theme options remain available alongside cosmic', async ({ page }) => {
+    await page.goto(BASE + '/');
+    const themes = page.locator('#header-theme-select option');
+    expect(await themes.count()).toBeGreaterThanOrEqual(12);
+    await expect(page.locator('#header-theme-select option[value="cosmic"]')).toHaveCount(1);
+  });
 });
 
 // ─── 3. HEADER / HAMBURGER MENU ──────────────────
@@ -178,20 +185,55 @@ test.describe('4. Hero Section (index)', () => {
     expect(naturalW).toBeGreaterThan(0);
   });
 
-  test('4b: CLI terminal displays content', async ({ page }) => {
+  test('4b: hero leads to work and the interactive terminal replaces the static snapshot', async ({ page }) => {
     await page.goto(BASE + '/');
-    const cli = page.locator('#cli-snapshot');
-    await expect(cli).toBeVisible();
-    const text = await cli.textContent();
-    expect(text).toContain('whoami');
-    expect(text).toContain('Bikram Gole');
-    expect(text).toContain('skills');
+    await expect(page.locator('#hero-zone .hero-actions a[href="#project-spotlight"]')).toHaveText(/Explore selected work/);
+    await expect(page.locator('#cli-snapshot')).toHaveCount(0);
+    await page.locator('#neo-terminal').scrollIntoViewIfNeeded();
+    await expect(page.locator('#mini-terminal-form')).toBeVisible();
   });
 
   test('4c: hero tagline is visible', async ({ page }) => {
     await page.goto(BASE + '/');
     const tagline = page.locator('#hero-tagline');
     await expect(tagline).toBeVisible();
+  });
+});
+
+test.describe('4.1 Cosmic Portfolio Structure', () => {
+  test('mobile navigation opens near the header without trapping the page offscreen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(BASE + '/');
+    const toggle = page.locator('.hamburger');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const firstLink = page.locator('.site-header nav a').first();
+    const box = await firstLink.boundingBox();
+    expect(box?.y).toBeLessThan(180);
+    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+  });
+
+  test('section navigation points to the real homepage destinations', async ({ page }) => {
+    await page.goto(BASE + '/');
+    for (const [label, href] of [['Work', '#project-spotlight'], ['Culture', '#culture-brain'], ['Lab', '#neo-terminal']]) {
+      await expect(page.locator('.site-header nav').getByRole('link', { name: label })).toHaveAttribute('href', href);
+    }
+    await expect(page.locator('#about-orbit')).toContainText('AI engineering');
+    await expect(page.locator('#contact-cta a[href="mailto:er@bikramgole.com.np"]')).toBeAttached();
+  });
+
+  test('culture archive keeps all titles available in expandable categories', async ({ page }) => {
+    await page.goto(BASE + '/');
+    await page.locator('#culture-brain').scrollIntoViewIfNeeded();
+    await expect(page.locator('#catalogRoot .card')).toHaveCount(26);
+    await expect(page.locator('#section-books')).toHaveAttribute('open', '');
+    await page.locator('#section-movies > summary').click();
+    await expect(page.locator('#section-movies')).toHaveAttribute('open', '');
+    await expect(page.locator('#section-movies .card')).toHaveCount(9);
+    await page.locator('#section-movies .card').first().click();
+    await expect(page.locator('#detailModal')).toHaveClass(/open/);
+    await page.locator('#closeDetailBtn').click();
+    await expect(page.locator('#detailModal')).not.toHaveClass(/open/);
   });
 });
 
@@ -378,6 +420,31 @@ test.describe('10. Neo Terminal', () => {
       expect(text?.length).toBeGreaterThan(0);
     }
   });
+
+  test('10d: help, skills, projects, about, and contact commands are useful', async ({ page }) => {
+    await page.goto(BASE + '/');
+    const input = page.locator('#mini-terminal-input');
+    const form = page.locator('#mini-terminal-form');
+    const output = page.locator('#mini-terminal-output');
+    for (const cmd of ['help', 'skills', 'projects']) {
+      await input.fill(cmd);
+      await form.evaluate(f => f.requestSubmit());
+      await page.waitForTimeout(120);
+    }
+    const text = await output.textContent();
+    expect(text).toContain('about');
+    expect(text).toContain('contact');
+    expect(text).toContain('Python');
+    expect(text).toContain('location-aware marketplace');
+    await input.fill('about');
+    await form.evaluate(f => f.requestSubmit());
+    await page.waitForURL(/about\.html/);
+    await page.goto(BASE + '/');
+    await page.locator('#neo-terminal').scrollIntoViewIfNeeded();
+    await input.fill('contact');
+    await form.evaluate(f => f.requestSubmit());
+    await page.waitForURL(/contact\.html/);
+  });
 });
 
 // ─── 11. PERSONA QUIZ ────────────────────────────
@@ -410,10 +477,10 @@ test.describe('11. Persona Quiz', () => {
     while (safety < 30) {
       safety++;
       const options = page.locator('#quiz-options button, #quiz-options .option, .quiz-option');
-      const count = await options.count();
-      if (count === 0) break;
-      await options.first().click();
-      await page.waitForTimeout(300);
+      const available = page.locator('#quiz-options button:not(:disabled)').first();
+      await page.waitForFunction(() => !document.querySelector('#quiz-options button') || !!document.querySelector('#quiz-options button:not(:disabled)'));
+      if (await options.count() === 0) break;
+      await available.click();
     }
     // Should end with a score screen or final state
     const score = page.locator('#quiz-score');
@@ -461,7 +528,7 @@ test.describe('12. Command Palette', () => {
     await page.goto(BASE + '/');
     await page.locator('#palette-open').click();
     await page.waitForTimeout(200);
-    await page.locator('#command-backdrop').click();
+    await page.locator('#command-backdrop').click({ position: { x: 12, y: 12 } });
     await page.waitForTimeout(200);
     const palette = page.locator('#command-palette');
     await expect(palette).not.toHaveClass(/open/);
@@ -487,22 +554,46 @@ test.describe('13. GitHub Live', () => {
   });
 
   test('13c: repo toggle expands/collapses', async ({ page }) => {
+    await page.route('https://api.github.com/users/BikramGole/repos**', route => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify(Array.from({ length: 12 }, (_, i) => ({
+        id: i + 1,
+        name: `fixture-repo-${i + 1}`,
+        full_name: `BikramGole/fixture-repo-${i + 1}`,
+        description: 'GitHub response fixture',
+        html_url: `https://github.com/BikramGole/fixture-repo-${i + 1}`,
+        language: 'JavaScript',
+        stargazers_count: i,
+        updated_at: '2026-12-01T00:00:00Z',
+        fork: false,
+      }))),
+    }));
     await page.goto(BASE + '/');
-    await page.waitForTimeout(1000);
+    await page.locator('#github-live').scrollIntoViewIfNeeded();
     const toggle = page.locator('#repo-toggle');
-    if (await toggle.isVisible()) {
-      const initialExpanded = await toggle.getAttribute('aria-expanded');
-      await toggle.click();
-      await page.waitForTimeout(300);
-      const afterExpanded = await toggle.getAttribute('aria-expanded');
-      expect(afterExpanded).not.toBe(initialExpanded);
-    }
+    await expect(toggle).toBeVisible();
+    await expect(page.locator('#repo-grid .repo-card')).toHaveCount(6);
+    const initialExpanded = await toggle.getAttribute('aria-expanded');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', initialExpanded === 'true' ? 'false' : 'true');
   });
 
   test('13d: contribution graph section exists', async ({ page }) => {
     await page.goto(BASE + '/');
     const section = page.locator('#contribution-section');
     await expect(section).toBeVisible();
+  });
+
+  test('13e: GitHub API limits show an honest profile fallback', async ({ page }) => {
+    await page.route('**/api.github.com/users/BikramGole/repos**', route => route.fulfill({ status: 403, contentType: 'application/json', body: '{"message":"rate limit"}' }));
+    await page.goto(BASE + '/');
+    await page.locator('#github-live').scrollIntoViewIfNeeded();
+    await expect(page.locator('#github-live .repo-fallback')).toBeVisible();
+    await expect(page.locator('#repo-overview')).toBeHidden();
+    await expect(page.locator('#repo-toggle')).toBeHidden();
+    await expect(page.locator('#github-live .repo-fallback a')).toHaveAttribute('href', 'https://github.com/BikramGole');
   });
 });
 
@@ -652,10 +743,9 @@ test.describe('23. Responsive Layout', () => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto(BASE + '/');
     // No horizontal scrollbar (layout breaks gracefully)
-    const bodyW = await page.evaluate(() => document.body.scrollWidth);
+    const bodyW = await page.evaluate(() => Math.max(document.body.scrollWidth, document.documentElement.scrollWidth));
     const vpW = await page.evaluate(() => window.innerWidth);
-    // Content should not overflow beyond viewport width significantly
-    expect(bodyW - vpW).toBeLessThan(50);
+    expect(bodyW - vpW).toBeLessThan(1);
   });
 
   test('23b: hamburger is visible on mobile', async ({ page }) => {
@@ -668,9 +758,9 @@ test.describe('23. Responsive Layout', () => {
   test('23c: layout works on tablet (768px)', async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto(BASE + '/');
-    const bodyW = await page.evaluate(() => document.body.scrollWidth);
+    const bodyW = await page.evaluate(() => Math.max(document.body.scrollWidth, document.documentElement.scrollWidth));
     const vpW = await page.evaluate(() => window.innerWidth);
-    expect(bodyW - vpW).toBeLessThan(50);
+    expect(bodyW - vpW).toBeLessThan(1);
   });
 });
 
@@ -680,9 +770,9 @@ test.describe('24. SEO & Meta', () => {
     for (const p of ['/', '/about.html', '/contact.html']) {
       await page.goto(BASE + p);
       const canonical = page.locator('link[rel="canonical"]');
-      await expect(canonical).toBeVisible();
+      await expect(canonical).toBeAttached();
       const href = await canonical.getAttribute('href');
-      expect(href).toContain('devxtechnic.github.io');
+      expect(href).toBe(`https://www.bikramgole.com.np${p}`);
     }
   });
 
@@ -698,7 +788,7 @@ test.describe('24. SEO & Meta', () => {
   test('24c: OG tags present on index', async ({ page }) => {
     await page.goto(BASE + '/');
     const ogTitle = page.locator('meta[property="og:title"]');
-    await expect(ogTitle).toBeVisible();
+    await expect(ogTitle).toBeAttached();
   });
 });
 
