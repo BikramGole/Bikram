@@ -155,7 +155,7 @@ test.describe('Aura Music Player Feature & Aesthetic Tests', () => {
     await expect(overlay).not.toHaveClass(/open/);
   });
 
-  test('Distinct theme transformations on music player', async ({ page }) => {
+  test('Music player remains on Cosmic Drift for legacy theme URLs', async ({ page }) => {
     test.setTimeout(60000);
     for (const theme of ['paper', 'blackflag', 'liquidglass', 'bloodmoon', 'mint', 'sunset']) {
       await page.goto(`${BASE}/?theme=${theme}`);
@@ -163,9 +163,8 @@ test.describe('Aura Music Player Feature & Aesthetic Tests', () => {
       const panel = page.locator('#mo-panel');
       await expect(panel).toBeVisible();
 
-      // Check theme is applied to body/html
       const currentTheme = await page.evaluate(() => document.documentElement.dataset.theme);
-      expect(currentTheme).toBe(theme);
+      expect(currentTheme).toBe('cosmic');
 
       // Verify panel computed background or color is defined
       const bg = await panel.evaluate((el) => window.getComputedStyle(el).backgroundColor);
