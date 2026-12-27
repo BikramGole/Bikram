@@ -1701,3 +1701,13 @@ body[data-theme=cosmic] .mock-terminal pre i{color:#7ce0c6;font-style:normal}
   body[data-theme=cosmic] .avatar-card{min-height:300px}
   body[data-theme=cosmic] .avatar-photo,body[data-theme=cosmic] .cosmic-portrait-label{height:220px}
 }
+
+body[data-theme=cosmic] .theme-current{display:inline-flex;align-items:center;gap:.45rem;padding:.5rem .65rem;color:#aeb8d1;font:600 .62rem/1 "JetBrains Mono",monospace;letter-spacing:.09em;text-transform:uppercase}
+body[data-theme=cosmic] .theme-orbit-dot{width:.42rem;height:.42rem;flex:none;border-radius:50%;background:#8bdcff;box-shadow:0 0 10px rgba(139,220,255,.55)}
+body[data-theme=cosmic] .toolkit-group p i{display:inline-block;margin-inline:.24rem;color:#75d7e3;font-style:normal}
+@media(max-width:760px){
+  body[data-theme=cosmic] .featured-ytdaily{display:block}
+  body[data-theme=cosmic] .featured-ytdaily .project-preview{width:100%;height:190px;margin:0 0 .7rem}
+  body[data-theme=cosmic] .cosmic-portrait-label{top:auto;right:1rem;bottom:2rem;left:auto;width:max-content;max-width:45%;height:auto;padding:.55rem .7rem;border-radius:5px;background:rgba(4,8,20,.84);font-size:.74rem;text-align:left}
+  body[data-theme=cosmic] .cosmic-portrait-label small{font-size:8px}
+}
