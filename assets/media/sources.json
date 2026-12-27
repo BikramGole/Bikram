@@ -1,0 +1,236 @@
+[
+  {
+    "id": "1984",
+    "title": "1984",
+    "source": "https://covers.openlibrary.org/b/id/15257340-L.jpg",
+    "file": "assets/media/1984.webp",
+    "bytes": 34958,
+    "width": 322,
+    "height": 500
+  },
+  {
+    "id": "cant-hurt-me",
+    "title": "Can't Hurt Me",
+    "source": "https://covers.openlibrary.org/b/isbn/9781544512280-M.jpg",
+    "file": "assets/media/cant-hurt-me.webp",
+    "bytes": 9930,
+    "width": 180,
+    "height": 277
+  },
+  {
+    "id": "elon-musk",
+    "title": "Elon Musk",
+    "source": "https://covers.openlibrary.org/b/id/8563835-L.jpg",
+    "file": "assets/media/elon-musk.webp",
+    "bytes": 32118,
+    "width": 314,
+    "height": 500
+  },
+  {
+    "id": "all-tomorrows",
+    "title": "All Tomorrows",
+    "source": "https://covers.openlibrary.org/b/id/13136019-L.jpg",
+    "file": "assets/media/all-tomorrows.webp",
+    "bytes": 40144,
+    "width": 353,
+    "height": 500
+  },
+  {
+    "id": "i-have-no-mouth",
+    "title": "I Have No Mouth and I Must Scream",
+    "source": "https://covers.openlibrary.org/b/id/15159178-L.jpg",
+    "file": "assets/media/i-have-no-mouth.webp",
+    "bytes": 48288,
+    "width": 298,
+    "height": 500
+  },
+  {
+    "id": "the-matrix",
+    "title": "The Matrix",
+    "source": "https://upload.wikimedia.org/wikipedia/en/d/db/The_Matrix.png",
+    "file": "assets/media/the-matrix.webp",
+    "bytes": 30742,
+    "width": 260,
+    "height": 376
+  },
+  {
+    "id": "the-monkey-king",
+    "title": "The Monkey King",
+    "source": "https://upload.wikimedia.org/wikipedia/en/c/ca/TheMonkeyKing.jpg",
+    "file": "assets/media/the-monkey-king.webp",
+    "bytes": 42414,
+    "width": 267,
+    "height": 373
+  },
+  {
+    "id": "robot",
+    "title": "Robot (Enthiran)",
+    "source": "https://upload.wikimedia.org/wikipedia/en/0/0f/Enthiran_poster.jpg",
+    "file": "assets/media/robot.webp",
+    "bytes": 34564,
+    "width": 300,
+    "height": 288
+  },
+  {
+    "id": "2-0",
+    "title": "2.0",
+    "source": "https://upload.wikimedia.org/wikipedia/en/c/cf/2.0_film_poster.jpg",
+    "file": "assets/media/2-0.webp",
+    "bytes": 38588,
+    "width": 267,
+    "height": 374
+  },
+  {
+    "id": "the-real-jackpot",
+    "title": "The Real Jackpot (Sahasam)",
+    "source": "https://static.digit.in/OTT/v2/images/the-real-jackpot-11844.jpg",
+    "file": "assets/media/the-real-jackpot.webp",
+    "bytes": 33428,
+    "width": 400,
+    "height": 578
+  },
+  {
+    "id": "nayak",
+    "title": "Nayak",
+    "source": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/84/Nayak_The_Real_Hero_poster.jpg/250px-Nayak_The_Real_Hero_poster.jpg",
+    "file": "assets/media/nayak.webp",
+    "bytes": 22580,
+    "width": 250,
+    "height": 359
+  },
+  {
+    "id": "ready-player-one",
+    "title": "Ready Player One",
+    "source": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/74/Ready_Player_One_%28film%29.png/250px-Ready_Player_One_%28film%29.png",
+    "file": "assets/media/ready-player-one.webp",
+    "bytes": 25462,
+    "width": 250,
+    "height": 370
+  },
+  {
+    "id": "squid-game",
+    "title": "Squid Game",
+    "source": "https://upload.wikimedia.org/wikipedia/en/e/e1/Squid_Game_season_3_poster.png",
+    "file": "assets/media/squid-game.webp",
+    "bytes": 25340,
+    "width": 282,
+    "height": 353
+  },
+  {
+    "id": "bfg",
+    "title": "The BFG",
+    "source": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/af/The_BFG_poster.jpg/250px-The_BFG_poster.jpg",
+    "file": "assets/media/bfg.webp",
+    "bytes": 19100,
+    "width": 250,
+    "height": 370
+  },
+  {
+    "id": "black-myth-wukong",
+    "title": "Black Myth: Wukong",
+    "source": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2358720/library_600x900.jpg",
+    "file": "assets/media/black-myth-wukong.webp",
+    "bytes": 31494,
+    "width": 300,
+    "height": 450
+  },
+  {
+    "id": "minecraft",
+    "title": "Minecraft",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/a/af/Minecraft_key-art_%22useless%22_version.png",
+    "file": "assets/media/minecraft.webp",
+    "bytes": 22276,
+    "width": 700,
+    "height": 394
+  },
+  {
+    "id": "detroit-become-human",
+    "title": "Detroit: Become Human",
+    "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1222140/library_600x900.jpg",
+    "file": "assets/media/detroit-become-human.webp",
+    "bytes": 22734,
+    "width": 300,
+    "height": 450
+  },
+  {
+    "id": "god-of-war",
+    "title": "God of War",
+    "source": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1593500/library_600x900.jpg",
+    "file": "assets/media/god-of-war.webp",
+    "bytes": 24122,
+    "width": 300,
+    "height": 450
+  },
+  {
+    "id": "death-note",
+    "title": "Death Note",
+    "source": "https://upload.wikimedia.org/wikipedia/en/6/6f/Death_Note_Vol_1.jpg",
+    "file": "assets/media/death-note.webp",
+    "bytes": 34172,
+    "width": 251,
+    "height": 396
+  },
+  {
+    "id": "monster",
+    "title": "Monster",
+    "source": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/00/Monster_manga_volume_1_cover.jpg/250px-Monster_manga_volume_1_cover.jpg",
+    "file": "assets/media/monster.webp",
+    "bytes": 17488,
+    "width": 250,
+    "height": 347
+  },
+  {
+    "id": "psycho-pass",
+    "title": "Psycho-Pass",
+    "source": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a1/Psycho-Pass_The_Movie_Visual.jpg/250px-Psycho-Pass_The_Movie_Visual.jpg",
+    "file": "assets/media/psycho-pass.webp",
+    "bytes": 18956,
+    "width": 250,
+    "height": 350
+  },
+  {
+    "id": "the-7-deadly-sins",
+    "title": "The 7 Deadly Sins",
+    "source": "https://upload.wikimedia.org/wikipedia/en/e/e1/The_Seven_Deadly_Sins_2014_TV_series.jpg",
+    "file": "assets/media/the-7-deadly-sins.webp",
+    "bytes": 19626,
+    "width": 194,
+    "height": 242
+  },
+  {
+    "id": "attack-on-titan",
+    "title": "Attack on Titan",
+    "source": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/d6/Shingeki_no_Kyojin_manga_volume_1.jpg/250px-Shingeki_no_Kyojin_manga_volume_1.jpg",
+    "file": "assets/media/attack-on-titan.webp",
+    "bytes": 27710,
+    "width": 250,
+    "height": 373
+  },
+  {
+    "id": "naruto",
+    "title": "Naruto",
+    "source": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/94/NarutoCoverTankobon1.jpg/250px-NarutoCoverTankobon1.jpg",
+    "file": "assets/media/naruto.webp",
+    "bytes": 35936,
+    "width": 250,
+    "height": 391
+  },
+  {
+    "id": "my-hero-academia",
+    "title": "My Hero Academia",
+    "source": "https://upload.wikimedia.org/wikipedia/en/3/3a/My_Hero_Academia_Season_2_Blu-Ray.jpg",
+    "file": "assets/media/my-hero-academia.webp",
+    "bytes": 22112,
+    "width": 208,
+    "height": 296
+  },
+  {
+    "id": "classroom-of-the-elite",
+    "title": "Classroom of the Elite",
+    "source": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/52/Y%C5%8Dkoso_Jitsuryoku_Shij%C5%8D_Shugi_no_Ky%C5%8Dshitsu_e%2C_Volume_1.jpg/250px-Y%C5%8Dkoso_Jitsuryoku_Shij%C5%8D_Shugi_no_Ky%C5%8Dshitsu_e%2C_Volume_1.jpg",
+    "file": "assets/media/classroom-of-the-elite.webp",
+    "bytes": 25096,
+    "width": 250,
+    "height": 342
+  }
+]
