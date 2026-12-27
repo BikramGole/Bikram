@@ -67,63 +67,55 @@ test.describe('1. Routing & Navigation', () => {
 
 // ─── 2. THEME SYSTEM ──────────────────────────────
 test.describe('2. Theme System', () => {
-  test('2a: default theme is cosmic on page load', async ({ page }) => {
+  test('2a: Cosmic Drift is the default theme', async ({ page }) => {
     await page.goto(BASE + '/');
-    const theme = await page.evaluate(() => document.documentElement.dataset.theme);
-    const bodyData = await page.evaluate(() => document.body.dataset.theme);
-    expect(theme || 'cosmic').toBe('cosmic');
-    expect(bodyData || 'cosmic').toBe('cosmic');
-  });
-
-  test('2b: Cosmic Drift is the only theme and no switcher is shown', async ({ page }) => {
-    await page.goto(BASE + '/');
-    await expect(page.locator('.theme-current')).toHaveAttribute('aria-label', 'Only theme: Cosmic Drift');
-    await expect(page.locator('.theme-current')).toContainText('Cosmic Drift');
-    await expect(page.locator('#header-theme-select, #theme-cycle-btn')).toHaveCount(0);
-  });
-
-  test('2c: legacy theme URLs resolve to Cosmic Drift', async ({ page }) => {
-    await page.goto(BASE + '/?theme=mint');
-    await page.waitForTimeout(200);
-    const theme = await page.evaluate(() => document.documentElement.dataset.theme);
-    expect(theme).toBe('cosmic');
-  });
-
-  test('2d: saved legacy themes resolve to Cosmic Drift across pages', async ({ page }) => {
-    await page.goto(BASE + '/');
-    await page.evaluate(() => localStorage.setItem('neoThemeVariant.v1', 'mint'));
-    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'cosmic');
     await expect(page.locator('body')).toHaveAttribute('data-theme', 'cosmic');
-    await page.waitForTimeout(300);
-    await page.goto(BASE + '/about.html');
-    await page.waitForTimeout(200);
-    const theme = await page.evaluate(() => document.documentElement.dataset.theme);
-    expect(theme).toBe('cosmic');
+    await expect(page.locator('#header-theme-select')).toHaveValue('cosmic');
   });
 
-  test('2e: URL parameters cannot select another theme', async ({ page }) => {
+  test('2b: all 12 themes are available and labeled', async ({ page }) => {
     await page.goto(BASE + '/');
-    await page.evaluate(() => localStorage.setItem('neoThemeVariant.v1', 'mint'));
-    await page.goto(BASE + '/?theme=neo');
-    await page.waitForTimeout(200);
-    const theme = await page.evaluate(() => document.documentElement.dataset.theme);
-    expect(theme).toBe('cosmic');
+    const themes = await page.locator('#header-theme-select option').evaluateAll(options => options.map(option => option.value));
+    expect(themes).toEqual(['cosmic', 'neo', 'mint', 'sunset', 'midnight', 'ember', 'arctic', 'grape', 'toxic', 'ocean', 'bloodmoon', 'zen']);
+    await expect(page.getByLabel('Theme switcher')).toBeVisible();
+    await expect(page.locator('#theme-cycle-btn')).toBeVisible();
   });
 
-  test('2f: mission console reports Cosmic Drift', async ({ page }) => {
-    await page.goto(BASE + '/');
+  test('2c: a theme selected in the URL is applied and saved', async ({ page }) => {
     await page.goto(BASE + '/?theme=mint');
-    await page.waitForTimeout(300);
-    const opsTheme = await page.textContent('#ops-theme');
-    expect(opsTheme?.toLowerCase().trim()).toBe('cosmic');
+    await expect(page.locator('body')).toHaveAttribute('data-theme', 'mint');
+    await expect(page.locator('#header-theme-select')).toHaveValue('mint');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('neoThemeVariant.v1'))).toBe('mint');
   });
 
-  test('2g: terminal cannot change to a different theme', async ({ page }) => {
+  test('2d: saved theme persists across pages and the switcher updates', async ({ page }) => {
+    await page.goto(BASE + '/');
+    await page.locator('#header-theme-select').selectOption('arctic');
+    await expect(page.locator('body')).toHaveAttribute('data-theme', 'arctic');
+    await page.goto(BASE + '/about.html');
+    await expect(page.locator('body')).toHaveAttribute('data-theme', 'arctic');
+    await expect(page.locator('#header-theme-select')).toHaveValue('arctic');
+  });
+
+  test('2e: selecting from the menu overrides a saved theme and cycles forward', async ({ page }) => {
+    await page.goto(BASE + '/?theme=neo');
+    await expect(page.locator('body')).toHaveAttribute('data-theme', 'neo');
+    await page.locator('#theme-cycle-btn').click();
+    await expect(page.locator('body')).toHaveAttribute('data-theme', 'mint');
+  });
+
+  test('2f: Mission Console reports the active theme', async ({ page }) => {
+    await page.goto(BASE + '/?theme=grape');
+    await expect(page.locator('#ops-theme')).toHaveText('grape');
+  });
+
+  test('2g: the terminal can change themes with feedback', async ({ page }) => {
     await page.goto(BASE + '/');
     await page.locator('#mini-terminal-input').fill('theme mint');
     await page.locator('#mini-terminal-form').evaluate(form => form.requestSubmit());
-    await expect(page.locator('#mini-terminal-output')).toContainText('Cosmic Drift is the only theme.');
-    await expect(page.locator('body')).toHaveAttribute('data-theme', 'cosmic');
+    await expect(page.locator('#mini-terminal-output')).toContainText('Theme changed to Mint Matrix.');
+    await expect(page.locator('body')).toHaveAttribute('data-theme', 'mint');
   });
 });
 
@@ -216,14 +208,30 @@ test.describe('4.1 Cosmic Portfolio Structure', () => {
     await page.goto(BASE + '/');
     await page.locator('#culture-brain').scrollIntoViewIfNeeded();
     await expect(page.locator('#catalogRoot .card')).toHaveCount(26);
-    await expect(page.locator('#section-books')).toHaveAttribute('open', '');
-    await page.locator('#section-movies > summary').click();
-    await expect(page.locator('#section-movies')).toHaveAttribute('open', '');
+    for (const category of ['books', 'movies', 'games', 'anime']) {
+      await expect(page.locator(`#section-${category}`)).toHaveJSProperty('open', true);
+    }
     await expect(page.locator('#section-movies .card')).toHaveCount(9);
+    await page.locator('#section-movies > summary').click();
+    await expect(page.locator('#section-movies')).toHaveJSProperty('open', false);
+    await page.locator('#section-movies > summary').click();
+    await expect(page.locator('#section-movies')).toHaveJSProperty('open', true);
     await page.locator('#section-movies .card').first().click();
     await expect(page.locator('#detailModal')).toHaveClass(/open/);
     await page.locator('#closeDetailBtn').click();
     await expect(page.locator('#detailModal')).not.toHaveClass(/open/);
+  });
+
+  test('culture posters fall back when an image host stalls', async ({ page }) => {
+    await page.route('https://covers.openlibrary.org/**', async route => {
+      await new Promise(resolve => setTimeout(resolve, 6000));
+      try { await route.abort(); } catch {}
+    });
+    await page.goto(BASE + '/');
+    const poster = page.locator('#section-books .card-poster img').first();
+    await poster.scrollIntoViewIfNeeded();
+    await expect.poll(() => poster.evaluate(img => img.currentSrc.startsWith('data:image/svg+xml')), { timeout: 6500 }).toBe(true);
+    await expect.poll(() => poster.evaluate(img => img.naturalWidth), { timeout: 1000 }).toBeGreaterThan(0);
   });
 });
 
@@ -681,9 +689,9 @@ test.describe('20. Accessibility', () => {
     }
   });
 
-  test('20b: the fixed theme has an accessible label', async ({ page }) => {
+  test('20b: the theme switcher has an accessible label', async ({ page }) => {
     await page.goto(BASE + '/');
-    await expect(page.locator('.theme-current')).toHaveAttribute('aria-label', 'Only theme: Cosmic Drift');
+    await expect(page.getByLabel('Theme switcher')).toBeVisible();
   });
 
   test('20c: images have alt text', async ({ page }) => {
