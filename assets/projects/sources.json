@@ -1,0 +1,18 @@
+[
+  {
+    "project": "SuperCode",
+    "file": "supercode.webp",
+    "source": "https://supercodedev.vercel.app/",
+    "capture": "Browser capture after loading the HTML/CSS/JS starter."
+  },
+  {
+    "project": "KinaHub",
+    "file": "kinahub.webp",
+    "source": "https://raw.githubusercontent.com/BikramGole/KinaHub/main/report/relevantscreenshot/Homepage.png"
+  },
+  {
+    "project": "Ytdaily",
+    "file": "ytdaily.webp",
+    "source": "https://raw.githubusercontent.com/BikramGole/Ytdaily/main/screenshots/gui-dashboard.png"
+  }
+]
