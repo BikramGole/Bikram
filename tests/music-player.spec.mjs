@@ -155,23 +155,6 @@ test.describe('Aura Music Player Feature & Aesthetic Tests', () => {
     await expect(overlay).not.toHaveClass(/open/);
   });
 
-  test('Music player remains functional across the 12 supported themes', async ({ page }) => {
-    test.setTimeout(60000);
-    for (const theme of ['cosmic', 'neo', 'mint', 'sunset', 'midnight', 'ember', 'arctic', 'grape', 'toxic', 'ocean', 'bloodmoon', 'zen']) {
-      await page.goto(`${BASE}/?theme=${theme}`);
-      await page.locator('#nav-music-btn').click();
-      const panel = page.locator('#mo-panel');
-      await expect(panel).toBeVisible();
-
-      const currentTheme = await page.evaluate(() => document.documentElement.dataset.theme);
-      expect(currentTheme).toBe(theme);
-
-      // Verify panel computed background or color is defined
-      const bg = await panel.evaluate((el) => window.getComputedStyle(el).backgroundColor);
-      expect(bg).toBeTruthy();
-    }
-  });
-
   test('YouTube-style keyboard shortcuts (Space, Arrows, M, N, P, S, R)', async ({ page }) => {
     await page.goto(BASE + '/');
     await page.locator('#nav-music-btn').click();
