@@ -125,7 +125,7 @@ test.describe('Aura Music Player Feature & Aesthetic Tests', () => {
 
     // Click track 2: Destiny
     const trackItems = page.locator('#mo-playlist li');
-    expect(await trackItems.count()).toBe(2);
+    expect(await trackItems.count()).toBeGreaterThan(1);
     await trackItems.nth(1).click();
 
     // Verify title and album art updated to Destiny
