@@ -21,17 +21,25 @@ test.describe('Cosmic Drift responsive experience', () => {
   test('keeps the mobile menu usable at 277px', async ({ page }) => {
     await page.setViewportSize({ width: 277, height: 844 });
     await page.goto('/');
-    const menu = page.getByRole('button', { name: 'Menu' });
+    const menu = page.locator('.site-header .hamburger');
+    const sectionMenu = page.locator('.site-header .primary-nav');
     await expect(menu).toBeVisible();
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.getByRole('navigation', { name: 'Primary' })).toBeHidden();
+    await expect(sectionMenu).toBeHidden();
+    await expect(page.locator('.site-header .page-divider')).toBeHidden();
+    await expect(page.locator('.site-header .page-link .nav-arrow')).toHaveText(['↗', '↗']);
     await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
+    await expect(menu).toHaveAccessibleName('Close section menu');
+    await expect(sectionMenu).toBeVisible();
     await expect(page.locator('html')).toHaveJSProperty('scrollWidth', 277);
     await page.locator('a[data-section="culture-brain"]').click();
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).toHaveAccessibleName('Open section menu');
     await expect(page.locator('a[data-section="culture-brain"]')).toHaveAttribute('aria-current', 'location');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(sectionMenu).toBeVisible();
+    await expect(page.locator('.site-header .page-divider')).toBeVisible();
   });
 
   test('shows the floating quick dock only on mobile and preserves page clearance', async ({ page }) => {
@@ -201,6 +209,34 @@ test.describe('Cosmic Drift responsive experience', () => {
     }
   });
 
+  test('opens project details from previews and links public project repositories', async ({ page }) => {
+    await page.goto('/');
+    const archive = page.locator('#project-spotlight .project-archive');
+    await archive.locator('summary').click();
+    const dialog = page.locator('#project-detail-dialog');
+
+    await page.locator('[data-project="supercode"] .project-preview-trigger').click();
+    await expect(dialog.locator('#project-detail-title')).toHaveText('SuperCode');
+    await expect(dialog.locator('#project-detail-tech li')).toHaveCount(4);
+    await dialog.getByRole('button', { name: 'Close project details' }).click();
+
+    for (const [slug, title, repo] of [
+      ['binodlivestock', 'BinodLivestock', 'https://github.com/BikramGole/binodlivestock'],
+      ['jillab', 'Jillab', 'https://github.com/BikramGole/jillabbhai'],
+      ['snapcode', 'Snapcode', 'https://github.com/BikramGole/snapcode'],
+      ['abyssal-oath', 'Abyssal Oath', 'https://github.com/Abyssal-oath/Abyssal']
+    ]) {
+      const card = archive.locator(`[data-project="${slug}"]`);
+      await card.locator('.project-preview-trigger').click();
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator('#project-detail-title')).toHaveText(title);
+      await expect(dialog.locator('#project-detail-description')).not.toBeEmpty();
+      await expect(dialog.locator(`a[href="${repo}"]`)).toBeVisible();
+      await dialog.getByRole('button', { name: 'Close project details' }).click();
+      await expect(dialog).toBeHidden();
+    }
+  });
+
   test('keeps the 26-title media archive on recognizable, loaded local artwork', async ({ page }) => {
     await page.goto('/');
     const posters = page.locator('#culture-brain .card-poster img');
@@ -269,7 +305,7 @@ test.describe('Cosmic Drift responsive experience', () => {
   test('keeps the music overlay available at narrow widths', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/');
-    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('button', { name: 'Open section menu' }).click();
     await page.locator('#nav-music-btn').click();
     await expect(page.locator('#music-overlay')).toHaveClass(/open/);
     const widths = await page.evaluate(() => ({
