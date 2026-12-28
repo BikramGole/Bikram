@@ -51,16 +51,30 @@
 <a class="brand-name" href="index.html">
     Neo
    </a>
-<nav aria-label="Primary">
-<a data-nav="home" href="index.html">
+<span aria-hidden="true" class="nav-divider"></span>
+<nav aria-label="Homepage sections" class="primary-nav" id="primary-nav">
+<a data-nav="home" href="index.html#hero-zone">
      Home
     </a>
-<a data-nav="about" href="about.html">
-     About
+<a href="index.html#project-spotlight">
+     Work
     </a>
-<a data-nav="contact" href="contact.html">
-     Contact
+<a href="index.html#culture-brain">
+     Culture
     </a>
+<a href="index.html#neo-terminal">
+     Lab
+    </a>
+</nav>
+<span aria-hidden="true" class="nav-divider page-divider"></span>
+<nav aria-label="Pages" class="page-nav">
+<a class="page-link" data-nav="about" href="about.html">
+     About <span aria-hidden="true" class="nav-arrow">↗</span>
+    </a>
+<a class="page-link page-link-contact" data-nav="contact" href="contact.html">
+     Contact <span aria-hidden="true" class="nav-arrow">↗</span>
+    </a>
+</nav>
 <div class="header-tools">
 <button aria-label="Toggle music" class="nav-music-btn" id="nav-music-btn" type="button">
 <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="16">
@@ -76,8 +90,7 @@
       </span>
 </button>
 </div>
-</nav>
-<button aria-expanded="false" aria-label="Menu" class="hamburger" type="button">
+<button aria-controls="primary-nav" aria-expanded="false" aria-label="Open section menu" class="hamburger" type="button">
 <span class="hamburger-line">
 </span>
 <span class="hamburger-line">
