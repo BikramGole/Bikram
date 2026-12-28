@@ -14,5 +14,59 @@
     "project": "Ytdaily",
     "file": "ytdaily.webp",
     "source": "https://raw.githubusercontent.com/BikramGole/Ytdaily/main/screenshots/gui-dashboard.png"
+  },
+  {
+    "project": "Hyprland Cava Underlay",
+    "file": "hyprland-cava-underlay.webp",
+    "source": "https://raw.githubusercontent.com/BikramGole/hyprland-cava-underlay/master/preview.png",
+    "capture": "Bundled repository preview screenshot, lightly brightened for display."
+  },
+  {
+    "project": "BinodLivestock",
+    "file": "binodlivestock.webp",
+    "source": "2026-12-28_11-08-10.png",
+    "capture": "User-provided full homepage screenshot, optimized to WebP."
+  },
+  {
+    "project": "Jillab",
+    "file": "jillab.webp",
+    "source": "https://jillab.vercel.app/",
+    "capture": "Live site captured after opening its entrance screen."
+  },
+  {
+    "project": "RVX-UltraLock",
+    "file": "rvx-ultralock.webp",
+    "source": "https://raw.githubusercontent.com/BikramGole/RVX-UltraLock/main/screenshots/settings_locked_toast.png",
+    "capture": "Bundled repository screenshot of the lock duration dialog."
+  },
+  {
+    "project": "Snapcode",
+    "file": "snapcode.webp",
+    "source": "https://addons.mozilla.org/user-media/previews/thumbs/381/381158.jpg?modified=1781786420",
+    "capture": "Bundled SnapCode screenshot from its Firefox Add-ons listing."
+  },
+  {
+    "project": "RepoPulse",
+    "file": "repopulse.webp",
+    "source": "https://repopulse-hq.vercel.app/",
+    "capture": "Live project homepage captured in Chromium."
+  },
+  {
+    "project": "Android 17 Cinnamon Bun",
+    "file": "android17.webp",
+    "source": "2026-12-28_11-05-39.png",
+    "capture": "User-provided full homepage screenshot, optimized to WebP with the full composition preserved."
+  },
+  {
+    "project": "iPhone — The Engineering Marvel",
+    "file": "iphone-engineering.webp",
+    "source": "2026-12-28_11-06-53.png",
+    "capture": "User-provided homepage screenshot with the loaded 3D model, optimized to WebP."
+  },
+  {
+    "project": "Abyssal Oath",
+    "file": "abyssal-oath.webp",
+    "source": "https://abyssal-oath.vercel.app/",
+    "capture": "Live project homepage captured in Chromium."
   }
 ]
