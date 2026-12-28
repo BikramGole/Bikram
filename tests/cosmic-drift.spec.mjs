@@ -34,6 +34,86 @@ test.describe('Cosmic Drift responsive experience', () => {
     await expect(page.locator('a[data-section="culture-brain"]')).toHaveAttribute('aria-current', 'location');
   });
 
+  test('shows the floating quick dock only on mobile and preserves page clearance', async ({ page }) => {
+    await page.goto('/');
+    const dock = page.getByRole('navigation', { name: 'Quick navigation' });
+    await expect(page.locator('.site-header')).toBeVisible();
+    for (const width of [360, 390, 402, 430, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      if (width < 768) {
+        await expect(dock, `dock should appear at ${width}px`).toBeVisible();
+        const layout = await page.evaluate(() => {
+          const dockNode = document.querySelector('.section-rail');
+          const dockRect = dockNode.getBoundingClientRect();
+          const links = [...dockNode.querySelectorAll('a')].map(link => {
+            const rect = link.getBoundingClientRect();
+            return { label: link.getAttribute('aria-label'), width: rect.width, height: rect.height };
+          });
+          return {
+            viewport: innerWidth,
+            document: document.documentElement.scrollWidth,
+            dockLeft: dockRect.left,
+            dockRight: dockRect.right,
+            links,
+            paddingBottom: parseFloat(getComputedStyle(document.body).paddingBottom)
+          };
+        });
+        expect(layout.document, `page overflow at ${width}px`).toBe(width);
+        expect(layout.dockLeft, `dock extends past the left edge at ${width}px`).toBeGreaterThanOrEqual(0);
+        expect(layout.dockRight, `dock extends past the right edge at ${width}px`).toBeLessThanOrEqual(width);
+        expect(layout.links.map(link => link.label)).toEqual(['Home', 'About', 'Work and tools', 'Lab', 'Contact']);
+        for (const link of layout.links) {
+          expect(link.width, `${link.label} is too narrow at ${width}px`).toBeGreaterThanOrEqual(44);
+          expect(link.height, `${link.label} is too short at ${width}px`).toBeGreaterThanOrEqual(44);
+        }
+        expect(layout.paddingBottom, `page needs space below the last content at ${width}px`).toBeGreaterThanOrEqual(92);
+        await page.evaluate(() => {
+          document.documentElement.style.scrollBehavior = 'auto';
+          window.scrollTo(0, document.documentElement.scrollHeight);
+        });
+        const footerClearance = await page.evaluate(() => Math.round(
+          document.querySelector('.section-rail').getBoundingClientRect().top - document.querySelector('.site-footer').getBoundingClientRect().bottom
+        ));
+        expect(footerClearance, `footer content is covered by the dock at ${width}px`).toBeGreaterThanOrEqual(8);
+      } else {
+        await expect(dock, `dock should be hidden at ${width}px`).toBeHidden();
+      }
+    }
+  });
+
+  test('keeps dock destinations and active states in sync with the primary navigation', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.goto('/');
+    const dock = page.getByRole('navigation', { name: 'Quick navigation' });
+    const home = dock.getByRole('link', { name: 'Home' });
+    const about = dock.getByRole('link', { name: 'About' });
+    const work = dock.getByRole('link', { name: 'Work and tools' });
+    const lab = dock.getByRole('link', { name: 'Lab' });
+    const contact = dock.getByRole('link', { name: 'Contact' });
+
+    await expect(home).toHaveClass(/active/);
+    await work.click();
+    await expect(page).toHaveURL(/#project-spotlight$/);
+    await expect(work).toHaveAttribute('aria-current', 'location');
+    await expect(page.locator('.site-header [data-section="project-spotlight"]')).toHaveClass(/active/);
+
+    await lab.click();
+    await expect(page).toHaveURL(/#neo-terminal$/);
+    await expect(lab).toHaveAttribute('aria-current', 'location');
+    await home.click();
+    await expect(page).toHaveURL(/#hero-zone$/);
+
+    await about.click();
+    await expect(page).toHaveURL(/\/about\.html$/);
+    await expect(page.getByRole('navigation', { name: 'Quick navigation' }).getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('.site-header [data-nav="about"]')).toHaveClass(/active/);
+
+    await page.getByRole('navigation', { name: 'Quick navigation' }).getByRole('link', { name: 'Contact' }).click();
+    await expect(page).toHaveURL(/\/contact\.html$/);
+    await expect(page.getByRole('navigation', { name: 'Quick navigation' }).getByRole('link', { name: 'Contact' })).toHaveAttribute('aria-current', 'page');
+  });
+
   test('keeps every requested viewport free of page-level horizontal overflow', async ({ page }) => {
     await page.goto('/');
     for (const width of widths) {
@@ -100,6 +180,24 @@ test.describe('Cosmic Drift responsive experience', () => {
     const spotlight = page.locator('#project-spotlight');
     for (const name of ['SuperCode', 'KinaHub', 'Ytdaily']) {
       await expect(spotlight.getByRole('heading', { name })).toBeVisible();
+    }
+  });
+
+  test('shows bundled visual previews for all nine archive projects', async ({ page }) => {
+    await page.goto('/');
+    const archive = page.locator('#project-spotlight .project-archive');
+    await archive.locator('summary').click();
+    const cards = archive.locator('.archive-grid article[data-project]');
+    await expect(cards).toHaveCount(9);
+    await expect(cards.locator('.archive-preview-image')).toHaveCount(9);
+    for (const card of await cards.all()) {
+      const image = card.locator('.archive-preview-image');
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBeGreaterThan(0);
+      expect(await image.getAttribute('src')).toMatch(/^assets\/projects\/[a-z0-9-]+\.webp$/);
+      expect(await image.getAttribute('alt')).toBeTruthy();
+      const ratio = await image.evaluate(node => node.getBoundingClientRect().width / node.getBoundingClientRect().height);
+      expect(ratio).toBeCloseTo(1.6, 1);
     }
   });
 
