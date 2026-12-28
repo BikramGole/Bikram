@@ -65,6 +65,11 @@
     let currentY = 0;
     let hasCursorPosition = false;
     let cursorEnabled = false;
+    let previousShakeX = 0;
+    let previousShakeTime = 0;
+    let shakeDirection = 0;
+    let shakeChanges = [];
+    let shakeTimer = 0;
 
     const applyCursorPosition = () => {
       if (customCursor) customCursor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
@@ -85,10 +90,49 @@
       applyCursorPosition();
       cursorFrame = window.requestAnimationFrame(settleCursor);
     };
+    const triggerCursorShake = () => {
+      if (!customCursor) return;
+      customCursor.classList.add("is-shaking");
+      window.clearTimeout(shakeTimer);
+      shakeTimer = window.setTimeout(() => customCursor?.classList.remove("is-shaking"), 850);
+    };
+    const noteCursorShake = x => {
+      const now = performance.now();
+      if (!previousShakeTime) {
+        previousShakeX = x;
+        previousShakeTime = now;
+        return;
+      }
+      const gap = now - previousShakeTime;
+      if (gap < 35) return;
+      if (gap > 300) {
+        previousShakeX = x;
+        previousShakeTime = now;
+        shakeDirection = 0;
+        shakeChanges = [];
+        return;
+      }
+      const dx = x - previousShakeX;
+      if (Math.abs(dx) >= 10) {
+        const direction = dx > 0 ? 1 : -1;
+        if (shakeDirection && direction !== shakeDirection) {
+          shakeChanges.push(now);
+          shakeChanges = shakeChanges.filter(time => now - time <= 650);
+          if (shakeChanges.length >= 4) {
+            triggerCursorShake();
+            shakeChanges = [];
+            shakeDirection = 0;
+          } else shakeDirection = direction;
+        } else shakeDirection = direction;
+      }
+      previousShakeX = x;
+      previousShakeTime = now;
+    };
     const onCursorMove = event => {
       if (!customCursor) return;
       targetX = event.clientX;
       targetY = event.clientY;
+      noteCursorShake(event.clientX);
       if (!hasCursorPosition || reducedMotion) {
         currentX = targetX;
         currentY = targetY;
@@ -104,13 +148,20 @@
     const onCursorDown = () => customCursor?.classList.add("is-pressed");
     const onCursorUp = () => customCursor?.classList.remove("is-pressed");
     const onCursorLeave = () => {
-      customCursor?.classList.remove("is-ready", "is-interactive", "is-pressed");
+      customCursor?.classList.remove("is-ready", "is-interactive", "is-pressed", "is-shaking");
       hasCursorPosition = false;
+      window.clearTimeout(shakeTimer);
+      shakeTimer = 0;
+      previousShakeTime = 0;
+      shakeDirection = 0;
+      shakeChanges = [];
     };
     const disableCustomCursor = () => {
       if (!cursorEnabled) return;
       cursorEnabled = false;
       cursorRoot.classList.remove("has-custom-cursor");
+      window.clearTimeout(shakeTimer);
+      shakeTimer = 0;
       if (cursorFrame) window.cancelAnimationFrame(cursorFrame);
       cursorFrame = 0;
       document.removeEventListener("mousemove", onCursorMove);
@@ -121,6 +172,9 @@
       customCursor?.remove();
       customCursor = null;
       hasCursorPosition = false;
+      previousShakeTime = 0;
+      shakeDirection = 0;
+      shakeChanges = [];
     };
     const enableCustomCursor = () => {
       if (cursorEnabled || !finePointer.matches || !document.body) return;
@@ -150,6 +204,9 @@
       image.src = "assets/custommouse.webp";
       customCursor.appendChild(image);
       document.body.appendChild(customCursor);
+      window.__setCustomCursorLayer = layer => {
+        if (customCursor) (layer || document.body).appendChild(customCursor);
+      };
       document.addEventListener("mousemove", onCursorMove, { passive: true });
       document.addEventListener("mouseover", onCursorOver, { passive: true });
       document.addEventListener("mousedown", onCursorDown, { passive: true });
@@ -207,6 +264,7 @@
           return action;
         }));
         projectDialog.showModal();
+        window.__setCustomCursorLayer?.(projectDialog);
       });
     });
 
@@ -214,7 +272,150 @@
     projectDialog.addEventListener("click", event => {
       if (event.target === projectDialog) projectDialog.close();
     });
-    projectDialog.addEventListener("close", () => lastProjectTrigger?.focus({ preventScroll: true }));
+    projectDialog.addEventListener("close", () => {
+      window.__setCustomCursorLayer?.(document.body);
+      lastProjectTrigger?.focus({ preventScroll: true });
+    });
+  }
+
+  const multiverse = $("#multiverse");
+  if (multiverse) {
+    const universes = [
+      { name: "Bikram Gole", description: "The builder behind this signal.", src: "assets/Bikram-pic/Bikram.webp", alt: "Bikram Gole in a blue cosmic portrait", glow: "rgba(76, 139, 224, .24)" },
+      { name: "Albert Einstein", description: "Thought experiments made visible.", src: "assets/Bikram-pic/Eiinstein.webp", alt: "Bikram imagined as Albert Einstein", glow: "rgba(160, 168, 195, .2)" },
+      { name: "Elon Musk", description: "Ambition meeting engineering at scale.", src: "assets/Bikram-pic/Elonmusk.webp", alt: "Bikram imagined as Elon Musk", glow: "rgba(196, 150, 86, .2)" },
+      { name: "Goku", description: "Always training for the next horizon.", src: "assets/Bikram-pic/Goku.webp", alt: "Bikram as Goku in a cosmic scene", glow: "rgba(214, 105, 76, .2)" },
+      { name: "Neo", description: "A path through the Matrix.", src: "assets/Bikram-pic/Neo.webp", alt: "Bikram as Neo in a green digital world", glow: "rgba(64, 166, 128, .18)" },
+      { name: "Napoleon", description: "A strategist from another age.", src: "assets/Bikram-pic/Nepolean.webp", alt: "Bikram imagined as Napoleon", glow: "rgba(177, 113, 78, .2)" },
+      { name: "Isaac Newton", description: "Gravity, motion, and first principles.", src: "assets/Bikram-pic/Newton.webp", alt: "Bikram imagined as Isaac Newton", glow: "rgba(145, 122, 94, .19)" },
+      { name: "Steve Jobs", description: "A focus on craft and technology.", src: "assets/Bikram-pic/Stevejobs.webp", alt: "Bikram imagined as Steve Jobs", glow: "rgba(144, 151, 171, .2)" }
+    ];
+    const stage = $("#multiverse-stage");
+    const imageA = $("#multiverse-image-a");
+    const imageB = $("#multiverse-image-b");
+    const count = $("#multiverse-current");
+    const name = $("#multiverse-name");
+    const description = $("#multiverse-description");
+    const identity = $("#multiverse-identity");
+    const selector = $("#multiverse-selector");
+    const thumbnails = $$("[data-universe]", selector);
+    const reducedMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let currentIndex = 0;
+    let activeImage = imageA;
+    let incomingImage = imageB;
+    let autoTimer = 0;
+    let animationTimer = 0;
+    let identityTimer = 0;
+    let loadToken = 0;
+    let pausedByPointer = false;
+    let pausedByFocus = false;
+    let stoppedByManualSelection = false;
+
+    const clearAutoTimer = () => {
+      window.clearTimeout(autoTimer);
+      autoTimer = 0;
+    };
+    const scheduleAutoAdvance = () => {
+      clearAutoTimer();
+      if (reducedMotionPreference.matches || pausedByPointer || pausedByFocus || stoppedByManualSelection) return;
+      autoTimer = window.setTimeout(() => {
+        showUniverse(currentIndex + 1, false);
+        scheduleAutoAdvance();
+      }, 9000);
+    };
+    const updateUniverseControls = index => {
+      thumbnails.forEach((thumbnail, thumbnailIndex) => {
+        const selected = thumbnailIndex === index;
+        thumbnail.classList.toggle("is-active", selected);
+        thumbnail.setAttribute("aria-pressed", String(selected));
+      });
+    };
+    const showUniverse = (requestedIndex, manualSelection) => {
+      if (manualSelection) {
+        stoppedByManualSelection = true;
+        clearAutoTimer();
+      }
+      const index = (requestedIndex + universes.length) % universes.length;
+      if (index === currentIndex) return;
+      const universe = universes[index];
+      const requestToken = ++loadToken;
+      let hasRevealed = false;
+      incomingImage.alt = universe.alt;
+      incomingImage.removeAttribute("aria-hidden");
+      incomingImage.classList.remove("is-visible");
+
+      const revealUniverse = () => {
+        if (hasRevealed || requestToken !== loadToken) return;
+        hasRevealed = true;
+        currentIndex = index;
+        stage.style.setProperty("--universe-glow", universe.glow);
+        stage.classList.remove("is-changing");
+        void stage.offsetWidth;
+        stage.classList.add("is-changing");
+        incomingImage.classList.add("is-visible");
+        activeImage.classList.remove("is-visible");
+        activeImage.alt = "";
+        activeImage.setAttribute("aria-hidden", "true");
+        const previousImage = activeImage;
+        activeImage = incomingImage;
+        incomingImage = previousImage;
+        updateUniverseControls(index);
+
+        count.classList.add("is-changing");
+        identity.classList.add("is-changing");
+        window.clearTimeout(identityTimer);
+        identityTimer = window.setTimeout(() => {
+          count.textContent = String(index + 1).padStart(2, "0");
+          count.classList.remove("is-changing");
+          name.textContent = universe.name;
+          description.textContent = universe.description;
+          identity.classList.remove("is-changing");
+        }, reducedMotionPreference.matches ? 0 : 120);
+        window.clearTimeout(animationTimer);
+        animationTimer = window.setTimeout(() => stage.classList.remove("is-changing"), 850);
+
+        if (window.innerWidth < 768) {
+          const activeThumbnail = thumbnails[index];
+          const targetLeft = activeThumbnail.offsetLeft - selector.offsetLeft - (selector.clientWidth - activeThumbnail.clientWidth) / 2;
+          selector.scrollTo({ left: targetLeft, behavior: reducedMotionPreference.matches ? "auto" : "smooth" });
+        }
+      };
+
+      incomingImage.onload = revealUniverse;
+      incomingImage.onerror = () => {
+        if (requestToken === loadToken) incomingImage.alt = "Portrait could not be loaded";
+      };
+      incomingImage.src = universe.src;
+      if (incomingImage.complete && incomingImage.naturalWidth) revealUniverse();
+    };
+
+    thumbnails.forEach(thumbnail => {
+      thumbnail.addEventListener("click", () => showUniverse(Number(thumbnail.dataset.universe), true));
+    });
+    $("#multiverse-previous")?.addEventListener("click", () => showUniverse(currentIndex - 1, true));
+    $("#multiverse-next")?.addEventListener("click", () => showUniverse(currentIndex + 1, true));
+    multiverse.addEventListener("keydown", event => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        showUniverse(currentIndex + (event.key === "ArrowRight" ? 1 : -1), true);
+      }
+    });
+    multiverse.addEventListener("mouseenter", () => { pausedByPointer = true; clearAutoTimer(); });
+    multiverse.addEventListener("mouseleave", () => { pausedByPointer = false; scheduleAutoAdvance(); });
+    multiverse.addEventListener("focusin", () => { pausedByFocus = true; clearAutoTimer(); });
+    multiverse.addEventListener("focusout", event => {
+      if (multiverse.contains(event.relatedTarget)) return;
+      pausedByFocus = false;
+      scheduleAutoAdvance();
+    });
+    reducedMotionPreference.addEventListener?.("change", () => scheduleAutoAdvance());
+    window.addEventListener("pagehide", () => {
+      clearAutoTimer();
+      window.clearTimeout(animationTimer);
+      window.clearTimeout(identityTimer);
+      loadToken += 1;
+    }, { once: true });
+    scheduleAutoAdvance();
   }
 
   if (page === "home" && header && "IntersectionObserver" in window) {
