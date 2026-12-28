@@ -36,8 +36,8 @@
   {
     "project": "RVX-UltraLock",
     "file": "rvx-ultralock.webp",
-    "source": "https://raw.githubusercontent.com/BikramGole/RVX-UltraLock/main/screenshots/settings_locked_toast.png",
-    "capture": "Bundled repository screenshot of the lock duration dialog."
+    "source": "RVX.png",
+    "capture": "User-provided RVX YouTube app screenshot, optimized to WebP with the full composition preserved."
   },
   {
     "project": "Snapcode",
