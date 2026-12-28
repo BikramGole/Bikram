@@ -161,20 +161,75 @@ test.describe('Cosmic Drift responsive experience', () => {
     }
   });
 
-  test('uses Bikram’s real portrait as a transparent cutout over the planetary scene', async ({ page }) => {
+  test('loads and controls all eight Multiverse portraits', async ({ page }) => {
     await page.goto('/');
-    const portrait = page.locator('.avatar-photo');
-    await expect(portrait).toHaveAttribute('src', /assets\/bikram-portrait\.webp$/);
-    await expect.poll(() => portrait.evaluate(image => image.naturalWidth)).toBe(400);
-    const cornerAlpha = await portrait.evaluate(image => {
-      const canvas = document.createElement('canvas');
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
-      const context = canvas.getContext('2d');
-      context.drawImage(image, 0, 0);
-      return context.getImageData(0, 0, 1, 1).data[3];
-    });
-    expect(cornerAlpha).toBe(0);
+    const picker = page.locator('#multiverse-selector');
+    const thumbnails = picker.locator('.multiverse-thumb');
+    await expect(thumbnails).toHaveCount(8);
+    await expect(page.locator('#multiverse-current')).toHaveText('01');
+    await expect(page.locator('#multiverse-name')).toHaveText('Bikram Gole');
+    const names = ['Bikram Gole', 'Albert Einstein', 'Elon Musk', 'Goku', 'Neo', 'Napoleon', 'Isaac Newton', 'Steve Jobs'];
+
+    for (let index = 0; index < names.length; index += 1) {
+      const thumbnail = thumbnails.nth(index);
+      await expect.poll(() => thumbnail.locator('img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+      expect(await thumbnail.locator('img').getAttribute('src')).toMatch(/^assets\/Bikram-pic\/.+\.webp$/);
+      await thumbnail.click();
+      await expect(page.locator('#multiverse-name')).toHaveText(names[index]);
+      await expect(page.locator('#multiverse-current')).toHaveText(String(index + 1).padStart(2, '0'));
+      await expect(thumbnail).toHaveAttribute('aria-pressed', 'true');
+    }
+    await page.locator('#multiverse-previous').click();
+    await expect(page.locator('#multiverse-name')).toHaveText('Isaac Newton');
+    await page.locator('#multiverse').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#multiverse-name')).toHaveText('Steve Jobs');
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobileLayout = await page.evaluate(() => ({
+      pageWidth: document.documentElement.scrollWidth,
+      viewport: innerWidth,
+      selectorWidth: document.querySelector('#multiverse-selector').clientWidth,
+      selectorScrollWidth: document.querySelector('#multiverse-selector').scrollWidth,
+      firstThumbHeight: document.querySelector('.multiverse-thumb').getBoundingClientRect().height
+    }));
+    expect(mobileLayout.pageWidth).toBe(mobileLayout.viewport);
+    expect(mobileLayout.selectorScrollWidth).toBeGreaterThan(mobileLayout.selectorWidth);
+    expect(mobileLayout.firstThumbHeight).toBeGreaterThanOrEqual(44);
+  });
+
+  test('autoplays every nine seconds, pauses while hovered, stops after selection, and respects reduced motion', async ({ page, context }) => {
+    await page.clock.install();
+    await page.goto('/');
+    await page.clock.fastForward(9000);
+    await expect(page.locator('#multiverse-name')).toHaveText('Albert Einstein');
+    await page.clock.fastForward(9000);
+    await expect(page.locator('#multiverse-name')).toHaveText('Elon Musk');
+
+    await page.locator('#multiverse').hover();
+    await page.clock.fastForward(9000);
+    await expect(page.locator('#multiverse-name')).toHaveText('Elon Musk');
+    await page.locator('[data-universe="3"]').click();
+    await expect(page.locator('#multiverse-name')).toHaveText('Goku');
+    await page.clock.fastForward(18000);
+    await expect(page.locator('#multiverse-name')).toHaveText('Goku');
+
+    const focusedPage = await context.newPage();
+    await focusedPage.clock.install();
+    await focusedPage.goto('/');
+    await focusedPage.locator('#multiverse').focus();
+    await focusedPage.clock.fastForward(18000);
+    await expect(focusedPage.locator('#multiverse-name')).toHaveText('Bikram Gole');
+    await focusedPage.locator('#hero-name').click();
+    await focusedPage.clock.fastForward(9000);
+    await expect(focusedPage.locator('#multiverse-name')).toHaveText('Albert Einstein');
+
+    const reducedPage = await context.newPage();
+    await reducedPage.emulateMedia({ reducedMotion: 'reduce' });
+    await reducedPage.clock.install();
+    await reducedPage.goto('/');
+    await reducedPage.clock.fastForward(18000);
+    await expect(reducedPage.locator('#multiverse-name')).toHaveText('Bikram Gole');
   });
 
   test('shows real screenshots for the three featured projects', async ({ page }) => {
@@ -235,6 +290,25 @@ test.describe('Cosmic Drift responsive experience', () => {
       await dialog.getByRole('button', { name: 'Close project details' }).click();
       await expect(dialog).toBeHidden();
     }
+  });
+
+  test('enlarges the custom cursor on shake and keeps it above project dialogs', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const cursor = page.locator('.custom-cursor');
+    await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('has-custom-cursor'))).toBe(true);
+    await page.locator('[data-project="supercode"] .project-preview-trigger').click();
+    await expect.poll(() => cursor.evaluate(node => node.parentElement?.id)).toBe('project-detail-dialog');
+
+    await page.evaluate(async () => {
+      for (const x of [700, 760, 700, 760, 700, 760, 700]) {
+        document.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: 420 }));
+        await new Promise(resolve => setTimeout(resolve, 55));
+      }
+    });
+    await expect(cursor).toHaveClass(/is-shaking/);
+    await page.locator('.project-detail-close').click();
+    await expect.poll(() => cursor.evaluate(node => node.parentElement === document.body)).toBe(true);
   });
 
   test('keeps the 26-title media archive on recognizable, loaded local artwork', async ({ page }) => {
