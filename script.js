@@ -19,11 +19,11 @@
   };
   window.__initSentry();
 
-  const activeNav = $(`[data-nav="${page}"]`);
-  if (activeNav) {
+  const activeNavLinks = $$(`[data-nav="${page}"]`);
+  activeNavLinks.forEach(activeNav => {
     activeNav.classList.add("active");
     activeNav.setAttribute("aria-current", "page");
-  }
+  });
 
   const header = $(".site-header");
   const menuButton = $(".hamburger");
@@ -48,8 +48,33 @@
     });
   }
   if (page === "home" && header && "IntersectionObserver" in window) {
-    const sectionLinks = $$('[data-section]', header);
-    const sections = sectionLinks.map(link => ({ link, section: document.getElementById(link.dataset.section) })).filter(item => item.section);
+    const sectionLinks = $$('[data-section]');
+    const sectionMap = new Map();
+    sectionLinks.forEach(link => {
+      const id = link.dataset.section;
+      const section = id ? document.getElementById(id) : null;
+      if (section) sectionMap.set(id, section);
+    });
+    const sections = [...sectionMap].map(([id, section]) => ({ id, section }));
+    const setActiveSection = id => {
+      sectionLinks.forEach(link => {
+        if (!sectionMap.has(link.dataset.section)) return;
+        const isCurrent = link.dataset.section === id;
+        link.classList.toggle("active", isCurrent);
+        if (isCurrent) link.setAttribute("aria-current", link.dataset.nav === page ? "page" : "location");
+        else link.removeAttribute("aria-current");
+      });
+    };
+    let requestedSectionId = sectionMap.has(window.location.hash.slice(1)) ? window.location.hash.slice(1) : null;
+    if (requestedSectionId) setActiveSection(requestedSectionId);
+    window.addEventListener("hashchange", () => {
+      const destination = window.location.hash.slice(1);
+      if (!sectionMap.has(destination)) return;
+      requestedSectionId = destination;
+      setActiveSection(destination);
+    });
+    window.addEventListener("wheel", () => { requestedSectionId = null; }, { passive: true });
+    window.addEventListener("touchstart", () => { requestedSectionId = null; }, { passive: true });
     const sectionObserver = new IntersectionObserver(() => {
       const marker = window.innerHeight * .34;
       const current = sections.find(item => {
@@ -57,12 +82,14 @@
         return rect.top <= marker && rect.bottom > marker;
       });
       if (!current) return;
-      sections.forEach(item => {
-        const isCurrent = item === current;
-        item.link.classList.toggle("active", isCurrent);
-        if (isCurrent) item.link.setAttribute("aria-current", item.link.dataset.nav === page ? "page" : "location");
-        else item.link.removeAttribute("aria-current");
-      });
+      let activeId = current.id;
+      if (requestedSectionId) {
+        const requested = sections.find(item => item.id === requestedSectionId);
+        const rect = requested?.section.getBoundingClientRect();
+        if (rect && rect.top <= marker && rect.bottom > marker) requestedSectionId = null;
+        else activeId = requestedSectionId;
+      }
+      setActiveSection(activeId);
     }, { rootMargin: "-20% 0px -60% 0px", threshold: 0 });
     sections.forEach(item => sectionObserver.observe(item.section));
   }
