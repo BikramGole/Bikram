@@ -32,12 +32,14 @@
     header.classList.remove("menu-open");
     menuButton.classList.remove("active");
     menuButton.setAttribute("aria-expanded", "false");
+    menuButton.setAttribute("aria-label", "Open section menu");
     document.body.classList.remove("nav-open");
   };
   if (header && menuButton) {
     menuButton.addEventListener("click", () => {
       const open = menuButton.getAttribute("aria-expanded") !== "true";
       menuButton.setAttribute("aria-expanded", String(open));
+      menuButton.setAttribute("aria-label", open ? "Close section menu" : "Open section menu");
       menuButton.classList.toggle("active", open);
       header.classList.toggle("menu-open", open);
       document.body.classList.toggle("nav-open", open);
@@ -46,7 +48,175 @@
     document.addEventListener("click", event => {
       if (header.classList.contains("menu-open") && !header.contains(event.target)) closeMenu();
     });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeMenu();
+    });
   }
+
+  const finePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)");
+  if (finePointer) {
+    const cursorRoot = document.documentElement;
+    const cursorInteractiveSelector = 'a,button,input,select,textarea,label,summary,[role="button"],[role="link"],[tabindex]:not([tabindex="-1"]),.btn,.egg-btn,.spotlight-btn';
+    let customCursor = null;
+    let cursorFrame = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let hasCursorPosition = false;
+    let cursorEnabled = false;
+
+    const applyCursorPosition = () => {
+      if (customCursor) customCursor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
+    };
+    const settleCursor = () => {
+      if (!customCursor) { cursorFrame = 0; return; }
+      const dx = targetX - currentX;
+      const dy = targetY - currentY;
+      if (Math.abs(dx) < .08 && Math.abs(dy) < .08) {
+        currentX = targetX;
+        currentY = targetY;
+        applyCursorPosition();
+        cursorFrame = 0;
+        return;
+      }
+      currentX += dx * .38;
+      currentY += dy * .38;
+      applyCursorPosition();
+      cursorFrame = window.requestAnimationFrame(settleCursor);
+    };
+    const onCursorMove = event => {
+      if (!customCursor) return;
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!hasCursorPosition || reducedMotion) {
+        currentX = targetX;
+        currentY = targetY;
+        applyCursorPosition();
+      } else if (!cursorFrame) cursorFrame = window.requestAnimationFrame(settleCursor);
+      hasCursorPosition = true;
+      if (cursorRoot.classList.contains("has-custom-cursor")) customCursor.classList.add("is-ready");
+    };
+    const onCursorOver = event => {
+      const target = event.target;
+      customCursor?.classList.toggle("is-interactive", Boolean(target?.closest?.(cursorInteractiveSelector)));
+    };
+    const onCursorDown = () => customCursor?.classList.add("is-pressed");
+    const onCursorUp = () => customCursor?.classList.remove("is-pressed");
+    const onCursorLeave = () => {
+      customCursor?.classList.remove("is-ready", "is-interactive", "is-pressed");
+      hasCursorPosition = false;
+    };
+    const disableCustomCursor = () => {
+      if (!cursorEnabled) return;
+      cursorEnabled = false;
+      cursorRoot.classList.remove("has-custom-cursor");
+      if (cursorFrame) window.cancelAnimationFrame(cursorFrame);
+      cursorFrame = 0;
+      document.removeEventListener("mousemove", onCursorMove);
+      document.removeEventListener("mouseover", onCursorOver);
+      document.removeEventListener("mousedown", onCursorDown);
+      document.removeEventListener("mouseup", onCursorUp);
+      document.documentElement.removeEventListener("mouseleave", onCursorLeave);
+      customCursor?.remove();
+      customCursor = null;
+      hasCursorPosition = false;
+    };
+    const enableCustomCursor = () => {
+      if (cursorEnabled || !finePointer.matches || !document.body) return;
+      cursorEnabled = true;
+      customCursor = document.createElement("div");
+      customCursor.className = "custom-cursor";
+      customCursor.setAttribute("aria-hidden", "true");
+      const image = document.createElement("img");
+      image.className = "custom-cursor-img";
+      image.alt = "";
+      image.width = 54;
+      image.height = 54;
+      image.decoding = "async";
+      image.draggable = false;
+      image.onerror = () => {
+        if (image.src.endsWith("custommouse.png")) {
+          disableCustomCursor();
+          return;
+        }
+        image.src = "assets/custommouse.png";
+      };
+      image.onload = () => {
+        if (!cursorEnabled) return;
+        cursorRoot.classList.add("has-custom-cursor");
+        if (hasCursorPosition) customCursor?.classList.add("is-ready");
+      };
+      image.src = "assets/custommouse.webp";
+      customCursor.appendChild(image);
+      document.body.appendChild(customCursor);
+      document.addEventListener("mousemove", onCursorMove, { passive: true });
+      document.addEventListener("mouseover", onCursorOver, { passive: true });
+      document.addEventListener("mousedown", onCursorDown, { passive: true });
+      document.addEventListener("mouseup", onCursorUp, { passive: true });
+      document.documentElement.addEventListener("mouseleave", onCursorLeave);
+    };
+
+    if (finePointer.matches) enableCustomCursor();
+    const onPointerPreferenceChange = () => finePointer.matches ? enableCustomCursor() : disableCustomCursor();
+    if (finePointer.addEventListener) finePointer.addEventListener("change", onPointerPreferenceChange);
+    else finePointer.addListener?.(onPointerPreferenceChange);
+  }
+
+  const projectDialog = $("#project-detail-dialog");
+  if (projectDialog?.showModal) {
+    const detailTitle = $("#project-detail-title", projectDialog);
+    const detailKicker = $("#project-detail-kicker", projectDialog);
+    const detailDescription = $("#project-detail-description", projectDialog);
+    const detailImage = $("#project-detail-image", projectDialog);
+    const detailTech = $("#project-detail-tech", projectDialog);
+    const detailActions = $("#project-detail-actions", projectDialog);
+    let lastProjectTrigger = null;
+
+    $$(".project-preview-trigger").forEach(trigger => {
+      trigger.addEventListener("click", () => {
+        const card = trigger.closest("[data-project]");
+        const title = $("h3", card);
+        const image = $("img", trigger);
+        const description = [...card.children].find(element =>
+          element.tagName === "P" && !element.classList.contains("project-type")
+        );
+        if (!title || !image || !description) return;
+
+        lastProjectTrigger = trigger;
+        detailTitle.textContent = title.textContent.trim();
+        detailKicker.textContent = $(".project-type", card)?.textContent.trim() || "SELECTED PROJECT";
+        detailDescription.textContent = description.textContent.trim();
+        detailImage.src = image.currentSrc || image.src;
+        detailImage.alt = image.alt;
+
+        detailTech.replaceChildren(...$$(".project-tech li", card).map(item => {
+          const chip = document.createElement("li");
+          chip.textContent = item.textContent.trim();
+          return chip;
+        }));
+        detailTech.hidden = !detailTech.childElementCount;
+
+        detailActions.replaceChildren(...$$("a.spotlight-btn", card).map(link => {
+          const action = document.createElement("a");
+          action.className = "spotlight-btn";
+          action.href = link.href;
+          action.target = "_blank";
+          action.rel = "noopener noreferrer";
+          action.textContent = link.textContent.trim().replace(/\s+/g, " ");
+          return action;
+        }));
+        projectDialog.showModal();
+      });
+    });
+
+    $(".project-detail-close", projectDialog)?.addEventListener("click", () => projectDialog.close());
+    projectDialog.addEventListener("click", event => {
+      if (event.target === projectDialog) projectDialog.close();
+    });
+    projectDialog.addEventListener("close", () => lastProjectTrigger?.focus({ preventScroll: true }));
+  }
+
   if (page === "home" && header && "IntersectionObserver" in window) {
     const sectionLinks = $$('[data-section]');
     const sectionMap = new Map();
