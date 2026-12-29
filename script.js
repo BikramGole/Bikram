@@ -293,7 +293,6 @@
     const stage = $("#multiverse-stage");
     const imageA = $("#multiverse-image-a");
     const imageB = $("#multiverse-image-b");
-    const count = $("#multiverse-current");
     const name = $("#multiverse-name");
     const description = $("#multiverse-description");
     const identity = $("#multiverse-identity");
@@ -361,12 +360,9 @@
         incomingImage = previousImage;
         updateUniverseControls(index);
 
-        count.classList.add("is-changing");
         identity.classList.add("is-changing");
         window.clearTimeout(identityTimer);
         identityTimer = window.setTimeout(() => {
-          count.textContent = String(index + 1).padStart(2, "0");
-          count.classList.remove("is-changing");
           name.textContent = universe.name;
           description.textContent = universe.description;
           identity.classList.remove("is-changing");
