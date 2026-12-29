@@ -33,10 +33,10 @@ test.describe('Cosmic Drift responsive experience', () => {
     await expect(menu).toHaveAccessibleName('Close section menu');
     await expect(sectionMenu).toBeVisible();
     await expect(page.locator('html')).toHaveJSProperty('scrollWidth', 277);
-    await page.locator('a[data-section="culture-brain"]').click();
+    await page.locator('.site-header a[data-section="project-spotlight"]').click();
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect(menu).toHaveAccessibleName('Open section menu');
-    await expect(page.locator('a[data-section="culture-brain"]')).toHaveAttribute('aria-current', 'location');
+    await expect(page.locator('.site-header a[data-section="project-spotlight"]')).toHaveAttribute('aria-current', 'location');
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(sectionMenu).toBeVisible();
     await expect(page.locator('.site-header .page-divider')).toBeVisible();
@@ -50,7 +50,12 @@ test.describe('Cosmic Drift responsive experience', () => {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       if (width < 768) {
-        await expect(dock, `dock should appear at ${width}px`).toBeVisible();
+        await expect(dock, `dock should stay hidden over the hero at ${width}px`).toBeHidden();
+        await page.evaluate(() => {
+          const hero = document.querySelector('#hero-zone').getBoundingClientRect();
+          window.scrollTo({ top: window.scrollY + hero.bottom + 12, behavior: 'instant' });
+        });
+        await expect(dock, `dock should appear after the hero at ${width}px`).toBeVisible();
         const layout = await page.evaluate(() => {
           const dockNode = document.querySelector('.section-rail');
           const dockRect = dockNode.getBoundingClientRect();
@@ -80,10 +85,8 @@ test.describe('Cosmic Drift responsive experience', () => {
           document.documentElement.style.scrollBehavior = 'auto';
           window.scrollTo(0, document.documentElement.scrollHeight);
         });
-        const footerClearance = await page.evaluate(() => Math.round(
-          document.querySelector('.section-rail').getBoundingClientRect().top - document.querySelector('.site-footer').getBoundingClientRect().bottom
-        ));
-        expect(footerClearance, `footer content is covered by the dock at ${width}px`).toBeGreaterThanOrEqual(8);
+        await expect(dock, `dock should hide over the footer at ${width}px`).toBeHidden();
+        await expect(page.locator('.footer-top')).toBeInViewport();
       } else {
         await expect(dock, `dock should be hidden at ${width}px`).toBeHidden();
       }
@@ -93,33 +96,52 @@ test.describe('Cosmic Drift responsive experience', () => {
   test('keeps dock destinations and active states in sync with the primary navigation', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 900 });
     await page.goto('/');
-    const dock = page.getByRole('navigation', { name: 'Quick navigation' });
-    const home = dock.getByRole('link', { name: 'Home' });
-    const about = dock.getByRole('link', { name: 'About' });
-    const work = dock.getByRole('link', { name: 'Work and tools' });
-    const lab = dock.getByRole('link', { name: 'Lab' });
-    const contact = dock.getByRole('link', { name: 'Contact' });
+    await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
+    const dock = page.locator('.section-rail');
+    const home = dock.locator('a[aria-label="Home"]');
+    const about = dock.locator('a[aria-label="About"]');
+    const work = dock.locator('a[aria-label="Work and tools"]');
+    const lab = dock.locator('a[aria-label="Lab"]');
+    const contact = dock.locator('a[aria-label="Contact"]');
 
     await expect(home).toHaveClass(/active/);
+    await expect(dock).toBeHidden();
+    await page.evaluate(() => {
+      const hero = document.querySelector('#hero-zone').getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + hero.bottom + 12, behavior: 'instant' });
+    });
+    await expect(dock).toBeVisible();
     await work.click();
     await expect(page).toHaveURL(/#project-spotlight$/);
     await expect(work).toHaveAttribute('aria-current', 'location');
     await expect(page.locator('.site-header [data-section="project-spotlight"]')).toHaveClass(/active/);
+    await page.evaluate(() => {
+      const hero = document.querySelector('#hero-zone').getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + Math.max(0, hero.bottom + 12), behavior: 'instant' });
+    });
+    await expect(dock).toBeVisible();
 
     await lab.click();
-    await expect(page).toHaveURL(/#neo-terminal$/);
-    await expect(lab).toHaveAttribute('aria-current', 'location');
+    await expect(page).toHaveURL(/\/lab\.html#personal-lab$/);
+    await expect(lab).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#personal-lab')).toBeInViewport();
     await home.click();
-    await expect(page).toHaveURL(/#hero-zone$/);
+    await expect(page).toHaveURL(/\/index\.html#hero-zone$/);
+    await expect(dock).toBeHidden();
+    await page.evaluate(() => {
+      const hero = document.querySelector('#hero-zone').getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + Math.max(0, hero.bottom + 12), behavior: 'instant' });
+    });
+    await expect(dock).toBeVisible();
 
     await about.click();
     await expect(page).toHaveURL(/\/about\.html$/);
-    await expect(page.getByRole('navigation', { name: 'Quick navigation' }).getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('.section-rail a[aria-label="About"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('.site-header [data-nav="about"]')).toHaveClass(/active/);
 
-    await page.getByRole('navigation', { name: 'Quick navigation' }).getByRole('link', { name: 'Contact' }).click();
+    await page.locator('.section-rail a[aria-label="Contact"]').click();
     await expect(page).toHaveURL(/\/contact\.html$/);
-    await expect(page.getByRole('navigation', { name: 'Quick navigation' }).getByRole('link', { name: 'Contact' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('.section-rail a[aria-label="Contact"]')).toHaveAttribute('aria-current', 'page');
   });
 
   test('keeps every requested viewport free of page-level horizontal overflow', async ({ page }) => {
@@ -137,24 +159,42 @@ test.describe('Cosmic Drift responsive experience', () => {
           projectColumns: columns('.featured-project-grid'),
           aboutColumns: columns('#about-orbit'),
           constellationColumns: columns('.constellation-layout'),
-          mediaCard: Math.round(document.querySelector('.card').getBoundingClientRect().width),
-          mediaScroller: document.querySelector('.cards-grid').scrollWidth > document.querySelector('.cards-grid').clientWidth,
           mainWidth: Math.round(document.querySelector('main').getBoundingClientRect().width),
-          terminalWidth: Math.round(document.querySelector('#neo-terminal').getBoundingClientRect().width),
-          quizWidth: Math.round(document.querySelector('#persona-quiz').getBoundingClientRect().width),
           graphWidth: Math.round(document.querySelector('#contribution-section').getBoundingClientRect().width)
         };
       });
-      expect(layout.document, `document overflow at ${width}px`).toBe(width);
-      expect(layout.body, `body overflow at ${width}px`).toBe(width);
-      expect(layout.terminalWidth, `terminal should use the main width at ${width}px`).toBe(layout.mainWidth);
-      expect(layout.quizWidth, `quiz should use the main width at ${width}px`).toBe(layout.mainWidth);
+      expect(layout.document, `home document overflow at ${width}px`).toBe(width);
+      expect(layout.body, `home body overflow at ${width}px`).toBe(width);
       expect(layout.graphWidth, `contribution section should use the main width at ${width}px`).toBe(layout.mainWidth);
       if (width <= 430) {
         expect(layout.heroColumns, `hero should stack at ${width}px`).toBe(1);
         expect(layout.projectColumns, `projects should stack at ${width}px`).toBe(1);
         expect(layout.aboutColumns, `about should stack at ${width}px`).toBe(1);
         expect(layout.constellationColumns, `constellation should stack at ${width}px`).toBe(1);
+      }
+    }
+    await page.goto('/lab.html');
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => scrollTo(0, 0));
+      const layout = await page.evaluate(() => {
+        const cards = document.querySelector('.cards-grid');
+        return {
+          viewport: innerWidth,
+          document: document.documentElement.scrollWidth,
+          body: document.body.scrollWidth,
+          mainWidth: Math.round(document.querySelector('main').getBoundingClientRect().width),
+          terminalWidth: Math.round(document.querySelector('#neo-terminal').getBoundingClientRect().width),
+          quizWidth: Math.round(document.querySelector('#persona-quiz').getBoundingClientRect().width),
+          mediaCard: Math.round(document.querySelector('.card').getBoundingClientRect().width),
+          mediaScroller: cards.scrollWidth > cards.clientWidth
+        };
+      });
+      expect(layout.document, `lab document overflow at ${width}px`).toBe(width);
+      expect(layout.body, `lab body overflow at ${width}px`).toBe(width);
+      expect(layout.terminalWidth, `terminal should use the main width at ${width}px`).toBe(layout.mainWidth);
+      expect(layout.quizWidth, `quiz should use the main width at ${width}px`).toBe(layout.mainWidth);
+      if (width <= 430) {
         expect(layout.mediaCard, `media artwork should stay substantial at ${width}px`).toBeGreaterThanOrEqual(200);
         expect(layout.mediaScroller, `media collection should use an inner scroller at ${width}px`).toBe(true);
       }
@@ -312,7 +352,7 @@ test.describe('Cosmic Drift responsive experience', () => {
   });
 
   test('keeps the 26-title media archive on recognizable, loaded local artwork', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/lab.html');
     const posters = page.locator('#culture-brain .card-poster img');
     await expect(posters).toHaveCount(26);
     for (const poster of await posters.all()) {
@@ -329,7 +369,7 @@ test.describe('Cosmic Drift responsive experience', () => {
   });
 
   test('keeps the terminal and quiz as separate, functional experiences', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/lab.html');
     const terminal = page.locator('#neo-terminal');
     const quiz = page.locator('#persona-quiz');
     await expect(terminal).toBeVisible();
@@ -344,7 +384,7 @@ test.describe('Cosmic Drift responsive experience', () => {
     await expect(page.locator('#quiz-progress')).toContainText('Question 2');
   });
 
-  test('opens the command palette without theme actions', async ({ page }) => {
+  test('opens the command palette without theme actions and routes lab actions', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('Control+k');
     await expect(page.locator('#command-palette')).toHaveClass(/open/);
@@ -352,6 +392,66 @@ test.describe('Cosmic Drift responsive experience', () => {
     expect(labels.join(' ').toLowerCase()).not.toMatch(/theme|dark mode|light mode/);
     await page.keyboard.press('Escape');
     await expect(page.locator('#command-palette')).not.toHaveClass(/open/);
+    await page.keyboard.press('Control+k');
+    await page.locator('.command-result').filter({ hasText: 'Culture archive' }).click();
+    await expect(page).toHaveURL(/\/lab\.html#culture-brain$/);
+    await expect(page.locator('#culture-brain')).toBeInViewport();
+  });
+
+  test('moves Culture + Brain Fuel and Personal Lab onto a standalone lab page', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto('/');
+    await expect(page.locator('body')).toHaveAttribute('data-page', 'home');
+    await expect(page.locator('#culture-brain, #personal-lab, #neo-terminal, #persona-quiz, #cbf-culture-portal')).toHaveCount(0);
+    await expect(page.locator('#project-detail-dialog')).toHaveCount(1);
+    await expect(page.locator('script[src="culture.js"]')).toHaveCount(0);
+    await expect(page.locator('.site-header a[href="lab.html#culture-brain"]')).toBeVisible();
+    await expect(page.locator('.site-header a[href="lab.html#personal-lab"]')).toBeVisible();
+    await expect(page.locator('.section-rail a[aria-label="Lab"]')).toHaveAttribute('href', 'lab.html#personal-lab');
+
+    await page.goto('/lab.html');
+    await expect(page).toHaveTitle(/Bikram Gole \| Culture \+ Lab/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Culture \+ Brain Fuel archive/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.bikramgole.com.np/lab.html');
+    await expect(page.locator('body')).toHaveAttribute('data-page', 'lab');
+    await expect(page.locator('#culture-brain')).toBeVisible();
+    await expect(page.locator('#personal-lab')).toBeVisible();
+    await expect(page.locator('#neo-terminal')).toBeVisible();
+    await expect(page.locator('#persona-quiz')).toBeVisible();
+    await expect(page.locator('#cbf-culture-portal')).toBeAttached();
+    await expect(page.locator('#project-detail-dialog')).toHaveCount(0);
+    await expect(page.locator('script[src="culture.js"]')).toHaveCount(1);
+    await expect(page.locator('.site-header')).toBeVisible();
+    await expect(page.locator('.site-footer')).toBeVisible();
+    await expect(page.locator('.section-rail')).toBeAttached();
+    await expect(page.locator('#music-overlay')).toBeAttached();
+    await expect(page.locator('.site-header a[href="index.html#hero-zone"]')).toHaveCount(1);
+    await expect(page.locator('.site-header a[href="index.html#project-spotlight"]')).toHaveCount(1);
+    await expect(page.locator('.section-rail a[aria-label="Lab"]')).toHaveAttribute('aria-current', 'page');
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('#command-palette')).toHaveClass(/open/);
+    await page.keyboard.press('Escape');
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('hides the quick dock over the footer on every page', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    const dock = page.locator('.section-rail');
+    for (const path of ['/', '/about.html', '/contact.html', '/lab.html']) {
+      await page.goto(path);
+      await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
+      if (path === '/') {
+        await page.evaluate(() => {
+          const hero = document.querySelector('#hero-zone').getBoundingClientRect();
+          window.scrollTo({ top: window.scrollY + hero.bottom + 12, behavior: 'instant' });
+        });
+      }
+      await expect(dock, `dock should appear on ${path}`).toBeVisible();
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect(dock, `dock should hide over the footer on ${path}`).toBeHidden();
+      await expect(page.locator('.site-footer'), `footer should remain reachable on ${path}`).toBeInViewport();
+    }
   });
 
   test('keeps repository data and contribution activity connected to GitHub', async ({ page }) => {
