@@ -1,7 +1,7 @@
 # Bikram Gole (Aura Farmer) — Website Design Brief
 
 ## Overview
-Personal portfolio site for Bikram Gole, a 16-year-old Nepali student builder from Gongabu, KTM. The site lives at `devxtechnic.github.io` and brands the owner as **"Neo"** / **"Aura Farmer"** — a dark, playful, hacker-infused personal web experiment.
+Personal portfolio site for Bikram Gole, a Nepali student builder based in Kathmandu, Nepal. The site lives at `devxtechnic.github.io` and brands the owner as **"Neo"** / **"Aura Farmer"** — a dark, playful, hacker-infused personal web experiment.
 
 **Vibe:** Dark space + terminal aesthetic, chaotic fun, "aura farming," debate-mode energy. Low corporate, high personality.
 
