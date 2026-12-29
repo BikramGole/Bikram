@@ -35,4 +35,14 @@
       <image:title>Bikram Gole — Contact page</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://www.bikramgole.com.np/lab.html</loc>
+    <lastmod>2026-07-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.bikramgole.com.np/og-image.svg</image:loc>
+      <image:title>Bikram Gole — Culture + Lab</image:title>
+    </image:image>
+  </url>
 </urlset>
