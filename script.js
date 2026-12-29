@@ -465,6 +465,35 @@
     sections.forEach(item => sectionObserver.observe(item.section));
   }
 
+  const sectionRail = $(".section-rail");
+  if (sectionRail && "IntersectionObserver" in window) {
+    const hero = $("#hero-zone");
+    const siteFooter = $(".site-footer");
+    let heroVisible = page === "home" && Boolean(hero);
+    let footerVisible = false;
+    const updateSectionRail = () => {
+      const showAfterHero = page !== "home" || !heroVisible;
+      if (showAfterHero && !footerVisible) sectionRail.classList.add("is-rail-visible");
+      else sectionRail.classList.remove("is-rail-visible");
+      sectionRail.classList.toggle("is-rail-hidden", footerVisible);
+    };
+    if (page === "home" && hero) {
+      const heroObserver = new IntersectionObserver(entries => {
+        heroVisible = entries.some(entry => entry.isIntersecting);
+        updateSectionRail();
+      }, { threshold: 0 });
+      heroObserver.observe(hero);
+    }
+    if (siteFooter) {
+      const footerObserver = new IntersectionObserver(entries => {
+        footerVisible = entries.some(entry => entry.isIntersecting);
+        updateSectionRail();
+      }, { threshold: 0 });
+      footerObserver.observe(siteFooter);
+    }
+    updateSectionRail();
+  }
+
   const progress = $(".scroll-progress-bar");
   const backToTop = $("#back-to-top");
   const updateScrollChrome = () => {
@@ -562,18 +591,9 @@
     if (lastSignal) lastSignal.textContent = "Insight dropped";
   });
 
-  const age = () => {
-    const birth = new Date("2009-07-07T00:00:00");
-    const now = new Date();
-    let years = now.getFullYear() - birth.getFullYear();
-    if (now.getMonth() < birth.getMonth() || (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate())) years--;
-    return years;
-  };
-  $$("[data-age]").forEach(node => { node.textContent = String(age()); });
-
   const quizQuestions = [
     { q: "Which system is part of Bikram’s daily setup?", a: ["Windows + WSL", "Arch + Hyprland", "macOS", "Ubuntu Studio"], correct: 1 },
-    { q: "Where is Bikram based?", a: ["Pokhara", "Lalitpur", "Gongabu, Kathmandu", "Bhaktapur"], correct: 2 },
+    { q: "Where is Bikram based?", a: ["Pokhara", "Lalitpur", "Kathmandu, Nepal", "Bhaktapur"], correct: 2 },
     { q: "What is Ytdaily built to do?", a: ["Track expenses", "Watch channels and download videos", "Host a blog", "Manage a game server"], correct: 1 },
     { q: "What is KinaHub?", a: ["An AI assisted local marketplace", "A music player", "A Linux distro", "A photo editor"], correct: 0 },
     { q: "What is SuperCode?", a: ["A mobile game", "A collaborative browser IDE", "A search engine", "A video platform"], correct: 1 },
@@ -636,20 +656,22 @@
       quizOptions.append(button);
     });
   };
-  quizStart?.addEventListener("click", () => {
-    if (!quizRun.length) quizRun = [...quizQuestions].sort(() => Math.random() - .5);
-    quizIndex = 0;
-    quizPoints = 0;
-    showQuizQuestion();
-  });
-  quizReset?.addEventListener("click", resetQuiz);
-  resetQuiz();
+  if (quizQuestion && quizOptions && quizStart) {
+    quizStart.addEventListener("click", () => {
+      if (!quizRun.length) quizRun = [...quizQuestions].sort(() => Math.random() - .5);
+      quizIndex = 0;
+      quizPoints = 0;
+      showQuizQuestion();
+    });
+    quizReset?.addEventListener("click", resetQuiz);
+    resetQuiz();
+  }
 
   const terminalForm = $("#mini-terminal-form");
   const terminalInput = $("#mini-terminal-input");
   const terminalOutput = $("#mini-terminal-output");
   const terminalScreen = $(".mini-terminal-screen");
-  const commands = ["help", "whoami", "mission", "status", "stack", "age", "location", "school", "goal", "motto", "books", "movies", "games", "anime", "culture", "projects", "repo", "now", "launch", "insight", "quiz", "home", "about", "contact", "github", "ls", "pwd", "uname", "date", "time", "pulse", "echo", "clear"];
+  const commands = ["help", "whoami", "mission", "status", "stack", "location", "goal", "motto", "books", "movies", "games", "anime", "culture", "projects", "repo", "now", "launch", "insight", "quiz", "home", "about", "contact", "github", "ls", "pwd", "uname", "date", "time", "pulse", "echo", "clear"];
   const history = [];
   let historyIndex = 0;
   let draft = "";
@@ -683,9 +705,7 @@
       status: () => terminalLine(`Signal room online · ${pulseCount} pulses launched`),
       stack: () => terminalLine("Python · C++ · JavaScript · React · TypeScript · Django · PostgreSQL · Linux"),
       skills: () => terminalLine("Python · C++ · JavaScript · Linux · open source · AI tools"),
-      age: () => terminalLine(`${age()} years old`),
-      location: () => terminalLine("Gongabu · Kathmandu · Nepal"),
-      school: () => terminalLine("Shivapuri College · Grade 11"),
+      location: () => terminalLine("Kathmandu · Nepal"),
       goal: () => terminalLine("Working toward AI engineering."),
       motto: () => terminalLine("Build, debate, improve."),
       books: () => terminalLine("1984 · Can't Hurt Me · Elon Musk · All Tomorrows · I Have No Mouth and I Must Scream"),
@@ -693,7 +713,7 @@
       games: () => terminalLine("Black Myth: Wukong · Minecraft · Detroit: Become Human · God of War"),
       anime: () => terminalLine("Death Note · Monster · Psycho-Pass · The 7 Deadly Sins · Attack on Titan · Naruto · My Hero Academia · Classroom of the Elite"),
       culture: () => { terminalLine("Opening the culture archive."); scrollToSection("culture-brain"); },
-      projects: () => { terminalLine("SuperCode · KinaHub · Ytdaily · more in the project archive."); scrollToSection("project-spotlight"); },
+      projects: () => { terminalLine("SuperCode · KinaHub · Ytdaily · more in the project archive."); goTo("project-spotlight"); },
       now: () => terminalLine("Current focus: useful AI, terminal UX, and sharper project storytelling."),
       launch: () => { launchPulse(); terminalLine("Pulse launched."); },
       insight: () => { $("#quote-btn")?.click(); terminalLine("New insight dropped."); },
@@ -726,43 +746,43 @@
     if (output[cmd]) output[cmd]();
     else terminalLine(`Unknown command: ${cmd}. Try help.`, "terminal-warn");
   };
-  if (terminalOutput) {
+  if (terminalForm && terminalInput && terminalOutput) {
     terminalLine("Neo shell ready · type help for commands.");
     terminalLine("↑/↓ history · Tab autocomplete · Ctrl+L clear.");
+    terminalForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const value = terminalInput.value || "";
+      terminalInput.value = "";
+      if (value.trim()) {
+        history.push(value.trim());
+        historyIndex = history.length;
+        draft = "";
+        runCommand(value);
+      }
+      terminalInput.focus();
+    });
+    terminalInput.addEventListener("keydown", event => {
+      if (event.key === "ArrowUp" && history.length) {
+        event.preventDefault();
+        if (historyIndex === history.length) draft = terminalInput.value;
+        historyIndex = Math.max(0, historyIndex - 1);
+        terminalInput.value = history[historyIndex] || "";
+      } else if (event.key === "ArrowDown" && history.length) {
+        event.preventDefault();
+        historyIndex = Math.min(history.length, historyIndex + 1);
+        terminalInput.value = historyIndex === history.length ? draft : history[historyIndex] || "";
+      } else if (event.key === "Tab") {
+        event.preventDefault();
+        const current = terminalInput.value.trim().toLowerCase();
+        const matches = commands.filter(item => item.startsWith(current));
+        if (matches.length) terminalInput.value = matches[0];
+      } else if (event.ctrlKey && event.key.toLowerCase() === "l") {
+        event.preventDefault();
+        clearTerminal();
+      }
+    });
+    terminalScreen?.addEventListener("click", () => terminalInput.focus());
   }
-  terminalForm?.addEventListener("submit", event => {
-    event.preventDefault();
-    const value = terminalInput?.value || "";
-    terminalInput.value = "";
-    if (value.trim()) {
-      history.push(value.trim());
-      historyIndex = history.length;
-      draft = "";
-      runCommand(value);
-    }
-    terminalInput?.focus();
-  });
-  terminalInput?.addEventListener("keydown", event => {
-    if (event.key === "ArrowUp" && history.length) {
-      event.preventDefault();
-      if (historyIndex === history.length) draft = terminalInput.value;
-      historyIndex = Math.max(0, historyIndex - 1);
-      terminalInput.value = history[historyIndex] || "";
-    } else if (event.key === "ArrowDown" && history.length) {
-      event.preventDefault();
-      historyIndex = Math.min(history.length, historyIndex + 1);
-      terminalInput.value = historyIndex === history.length ? draft : history[historyIndex] || "";
-    } else if (event.key === "Tab") {
-      event.preventDefault();
-      const current = terminalInput.value.trim().toLowerCase();
-      const matches = commands.filter(item => item.startsWith(current));
-      if (matches.length) terminalInput.value = matches[0];
-    } else if (event.ctrlKey && event.key.toLowerCase() === "l") {
-      event.preventDefault();
-      clearTerminal();
-    }
-  });
-  terminalScreen?.addEventListener("click", () => terminalInput?.focus());
 
   const heroName = $("#hero-name");
   const speak = $("#name-speak");
@@ -1118,9 +1138,9 @@
   const paletteResults = $("#command-results", palette);
   const actions = [
     { label: "Selected projects", detail: "Open the work section", target: "project-spotlight" },
-    { label: "Culture archive", detail: "Browse books, movies, games, and anime", target: "culture-brain" },
-    { label: "Neo Terminal", detail: "Try a command", target: "neo-terminal" },
-    { label: "Personal quiz", detail: "Test your Aura Farmer knowledge", target: "persona-quiz", run: () => quizStart?.click() },
+    { label: "Culture archive", detail: "Browse books, movies, games, and anime", target: "culture-brain", path: "lab.html" },
+    { label: "Neo Terminal", detail: "Try a command", target: "neo-terminal", path: "lab.html" },
+    { label: "Personal quiz", detail: "Test your Aura Farmer knowledge", target: "persona-quiz", path: "lab.html", run: () => quizStart?.click() },
     { label: "GitHub profile", detail: "Open Bikram’s repositories", url: "https://github.com/BikramGole" },
     { label: "About Bikram", detail: "Read the longer introduction", page: "about.html" },
     { label: "Contact", detail: "Open the contact page", page: "contact.html" },
@@ -1151,10 +1171,12 @@
     if (action.url) window.open(action.url, "_blank", "noopener,noreferrer");
     else if (action.page) window.location.href = action.page;
     else if (action.target) {
-      if (document.getElementById(action.target)) scrollToSection(action.target);
-      else window.location.href = `index.html#${action.target}`;
-      action.run?.();
-      if (action.target === "neo-terminal") window.setTimeout(() => terminalInput?.focus(), 350);
+      const target = document.getElementById(action.target);
+      if (target) {
+        scrollToSection(action.target);
+        action.run?.();
+        if (action.target === "neo-terminal") window.setTimeout(() => terminalInput?.focus(), 350);
+      } else window.location.href = `${action.path || "index.html"}#${action.target}`;
     } else action.run?.();
   }
   $(".command-backdrop", palette)?.addEventListener("click", closePalette);
