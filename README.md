@@ -4,9 +4,10 @@ A responsive personal website for Bikram Gole, also known as Aura Farmer. The si
 
 ## Pages and features
 
-- `index.html` — selected work, About orbit, AI Constellation, Culture + Brain Fuel, terminal, quiz, GitHub profile, contact close
+- `index.html` — selected work, About orbit, AI Constellation, GitHub profile, contact close
 - `about.html` — personal profile, interests, philosophy, and FAQs
 - `contact.html` — email and social contact links
+- `lab.html` — Culture + Brain Fuel archive, terminal, and persona quiz
 - `styles.css` — shared Cosmic Drift design system and responsive layouts
 - `script.js` — navigation, terminal, quiz, GitHub data, music, and other interactions
 - `culture.js` — media archive, filters, details, favorites, notes, and custom entries
