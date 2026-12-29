@@ -16,6 +16,7 @@
 - `index.html` — main landing page
 - `about.html` — profile, interests, philosophy, and FAQs
 - `contact.html` — contact details and social links
+- `lab.html` — Culture + Brain Fuel archive, terminal, and persona quiz
 - `styles.css` — responsive site-wide design system
 - `script.js` — site interactions, terminal, quiz, GitHub integration, and music player
 - `culture.js` — Culture + Brain Fuel library and its interactive tools
@@ -30,6 +31,7 @@
 - Culture and project artwork is bundled locally for reliable display.
 - The starfield respects reduced-motion preferences.
 - Preserve actual project information, profile details, social links, and existing interactive features when editing.
+- Public pages show only the city-level location “Kathmandu, Nepal”. Do not publish a neighbourhood, school, grade, age, or birth date.
 
 ## Workflows
 - `.github/workflows/opencode-autofix.yml` — auto-fix Sentry errors
