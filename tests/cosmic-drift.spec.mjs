@@ -206,7 +206,7 @@ test.describe('Cosmic Drift responsive experience', () => {
     const picker = page.locator('#multiverse-selector');
     const thumbnails = picker.locator('.multiverse-thumb');
     await expect(thumbnails).toHaveCount(8);
-    await expect(page.locator('#multiverse-current')).toHaveText('01');
+    await expect(page.locator('.multiverse-stage-top, #multiverse-current, .multiverse-mark')).toHaveCount(0);
     await expect(page.locator('#multiverse-name')).toHaveText('Bikram Gole');
     const names = ['Bikram Gole', 'Albert Einstein', 'Elon Musk', 'Goku', 'Neo', 'Napoleon', 'Isaac Newton', 'Steve Jobs'];
 
@@ -216,7 +216,6 @@ test.describe('Cosmic Drift responsive experience', () => {
       expect(await thumbnail.locator('img').getAttribute('src')).toMatch(/^assets\/Bikram-pic\/.+\.webp$/);
       await thumbnail.click();
       await expect(page.locator('#multiverse-name')).toHaveText(names[index]);
-      await expect(page.locator('#multiverse-current')).toHaveText(String(index + 1).padStart(2, '0'));
       await expect(thumbnail).toHaveAttribute('aria-pressed', 'true');
     }
     await page.locator('#multiverse-previous').click();
