@@ -475,15 +475,7 @@ main > .personal-lab { margin-top: clamp(4rem, 9vw, 7.5rem); }
 .multiverse-sweep { position: absolute; z-index: 5; top: -10%; bottom: -10%; left: -35%; width: 24%; opacity: 0; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, rgba(161, 213, 255, .23), transparent); pointer-events: none; }
 .multiverse-stage.is-changing .multiverse-sweep { animation: multiverse-sweep 820ms cubic-bezier(.2, .72, .24, 1); }
 @keyframes multiverse-sweep { 12% { opacity: 1; } 100% { left: 115%; opacity: 0; } }
-.multiverse-stage-top,
-.multiverse-stage-bottom { position: absolute; z-index: 6; right: 1rem; left: 1rem; display: flex; align-items: center; justify-content: space-between; }
-.multiverse-stage-top { top: .9rem; }
-.multiverse-mark { color: #e6edff; font-size: .82rem; font-weight: 600; letter-spacing: -.02em; }
-.multiverse-count { color: #f3f6ff; font: 500 .85rem/1.2 var(--mono); font-variant-numeric: tabular-nums; }
-#multiverse-current { display: inline-block; transition: opacity .22s ease, transform .22s ease; }
-#multiverse-current.is-changing { opacity: 0; transform: translateY(4px); }
-.multiverse-count-total { color: rgba(220, 231, 251, .57); }
-.multiverse-stage-bottom { bottom: .95rem; gap: .8rem; }
+.multiverse-stage-bottom { position: absolute; z-index: 6; right: 1rem; left: 1rem; bottom: .95rem; display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
 .multiverse-identity { min-width: 0; transition: opacity .24s ease, transform .24s ease; }
 .multiverse-identity.is-changing { opacity: 0; transform: translateY(5px); }
 .multiverse-identity h2 { margin: 0; color: #f3f5fb; font-size: clamp(1.35rem, 2.5vw, 1.85rem); letter-spacing: -.055em; line-height: 1.15; }
@@ -1329,12 +1321,9 @@ body[data-page="contact"] main > section + section { margin-top: clamp(2rem, 4vw
   .hero-actions .btn.primary { grid-column: 1 / -1; }
   .hero-actions .palette-quick { display: none; }
   .multiverse-stage { height: clamp(300px, 88vw, 360px); }
-  .multiverse-stage-top,
-  .multiverse-stage-bottom { right: .75rem; left: .75rem; }
-  .multiverse-stage-bottom { bottom: .75rem; }
+  .multiverse-stage-bottom { right: .75rem; bottom: .75rem; left: .75rem; }
   .multiverse-thumb { flex-basis: 54px; height: 54px; }
   .multiverse-selector { gap: .4rem; margin-inline: -.15rem; padding-inline: .15rem; }
-  .multiverse-mark { font-size: .76rem; }
   .multiverse-identity h2 { font-size: 1.38rem; }
   .multiverse-identity p { max-width: 25ch; font-size: .75rem; }
   .cosmic-coordinate { top: .8rem; left: .8rem; font-size: .67rem; }
