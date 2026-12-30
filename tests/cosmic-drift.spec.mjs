@@ -527,7 +527,7 @@ test.describe('Cosmic Drift responsive experience', () => {
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.goto('/');
-    await expect(page.locator('#orbit-map .orbit-node')).toHaveCount(30);
+    await expect(page.locator('#orbit-map .orbit-node')).toHaveCount(35);
     await expect(page.locator('#orbit-map .orbit-edge')).not.toHaveCount(0);
     await expect(page.locator('.radar-card')).toHaveCount(6);
     await expect(page.locator('#radar-grid')).not.toContainText('AI Explained');
@@ -537,12 +537,19 @@ test.describe('Cosmic Drift responsive experience', () => {
     await expect(page.locator('#ai-constellation')).not.toContainText('Gongabu');
 
     await page.locator('[data-orbit-filter="project"]').click();
-    await expect(page.locator('#orbit-status')).toContainText('7 of 30 nodes shown');
+    await expect(page.locator('#orbit-status')).toContainText('12 of 35 nodes shown');
+    const mapLogos = page.locator('#orbit-map .orbit-node--project .orbit-node-logo');
+    await expect(mapLogos).toHaveCount(12);
+    for (const logo of await mapLogos.all()) {
+      const href = await logo.getAttribute('href');
+      expect(href).toMatch(/^assets\/logo-[a-z0-9-]+\.(png|svg)$/);
+      await expect.poll(async () => page.evaluate(async src => (await fetch(src)).ok, href)).toBe(true);
+    }
     await page.locator('[data-orbit-filter="all"]').click();
     await page.locator('#orbit-search').fill('visual inspection');
-    await expect(page.locator('#orbit-status')).toContainText('1 of 30 nodes shown for “visual inspection”');
+    await expect(page.locator('#orbit-status')).toContainText('1 of 35 nodes shown for “visual inspection”');
     await page.locator('#orbit-reset').click();
-    await expect(page.locator('#orbit-status')).toHaveText('30 nodes · 89 connections');
+    await expect(page.locator('#orbit-status')).toHaveText('35 nodes · 104 connections');
 
     await page.locator('#orbit-map [data-orbit-node="kinahub"]').click();
     await expect(page.locator('#orbit-inspector h3')).toHaveText('KinaHub');
@@ -559,6 +566,14 @@ test.describe('Cosmic Drift responsive experience', () => {
     await expect(page.locator('#radar-dialog')).toBeHidden();
     await expect(page.locator('#orbit-inspector h3')).toHaveText('Fireship');
     await expect(page.locator('#orbit-map [data-orbit-node="fireship"]')).toBeFocused();
+
+    await page.locator('#orbit-map [data-orbit-node="abyssal-oath"]').click();
+    await expect(page.locator('#orbit-inspector h3')).toHaveText('Abyssal Oath');
+    await expect(page.locator('#orbit-inspector .orbit-inspector-logo img')).toHaveAttribute('src', 'assets/logo-abyssal-oath.svg');
+    await page.locator('#orbit-inspector [data-orbit-action="project"]').click();
+    await expect(page.locator('#project-detail-title')).toHaveText('Abyssal Oath');
+    await page.locator('.project-detail-close').click();
+    await expect(page.locator('#orbit-inspector [data-orbit-action="project"]')).toBeFocused();
 
     await expect(page.locator('.toolkit-tab')).toHaveCount(3);
     await expect(page.locator('.toolkit-tool')).toHaveCount(4);
@@ -585,7 +600,13 @@ test.describe('Cosmic Drift responsive experience', () => {
     await page.goto('/');
     await expect(page.locator('#orbit-map-wrap')).toBeHidden();
     await expect(page.locator('#orbit-directory')).toBeVisible();
-    await expect(page.locator('.orbit-dir-item')).toHaveCount(30);
+    await expect(page.locator('.orbit-dir-item')).toHaveCount(35);
+    await page.locator('[data-orbit-filter="project"]').click();
+    await expect(page.locator('.orbit-dir-item')).toHaveCount(12);
+    await expect(page.locator('#orbit-directory .orbit-dir-logo img')).toHaveCount(12);
+    await page.locator('.orbit-dir-item[data-orbit-target="abyssal-oath"]').click();
+    await expect(page.locator('#orbit-inspector h3')).toHaveText('Abyssal Oath');
+    await expect(page.locator('#orbit-inspector .orbit-inspector-logo img')).toHaveAttribute('src', 'assets/logo-abyssal-oath.svg');
     await page.locator('[data-orbit-filter="tool"]').click();
     await expect(page.locator('.orbit-dir-item')).toHaveCount(9);
     await page.locator('.orbit-dir-item[data-orbit-target="python"]').click();
