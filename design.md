@@ -159,8 +159,8 @@ Theme persistence via `localStorage` + URL `?theme=` parameter.
 index.html     — Home page (541 lines)
 about.html     — About page (173 lines)
 contact.html   — Contact page (189 lines)
-styles.css     — All styles, ~5842 lines, 15 themes inline
-script.js      — All JS, ~2600+ lines, no modules
+css/styles.css — All styles, ~5842 lines, 15 themes inline
+js/script.js    — All JS, ~2600+ lines, no modules
 ```
 
 ---
