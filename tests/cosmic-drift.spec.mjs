@@ -219,7 +219,7 @@ test.describe('Cosmic Drift responsive experience', () => {
       await thumbnail.scrollIntoViewIfNeeded();
       await thumbnail.click();
       await expect.poll(() => thumbnail.locator('img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
-      expect(await thumbnail.locator('img').getAttribute('src')).toMatch(/^assets\/Bikram-pic\/.+\.webp$/);
+      expect(await thumbnail.locator('img').getAttribute('src')).toMatch(/^assets\/portraits\/.+\.webp$/);
       await expect(page.locator('#multiverse-name')).toHaveText(names[index]);
       await expect(thumbnail).toHaveAttribute('aria-pressed', 'true');
     }
@@ -331,7 +331,7 @@ test.describe('Cosmic Drift responsive experience', () => {
     for (const logo of await logos.all()) {
       await logo.scrollIntoViewIfNeeded();
       await expect.poll(() => logo.evaluate(node => node.complete && node.naturalWidth > 0)).toBe(true);
-      expect(await logo.getAttribute('src')).toMatch(/^assets\/logo-[a-z0-9-]+\.(png|svg)$/);
+      expect(await logo.getAttribute('src')).toMatch(/^assets\/logos\/logo-[a-z0-9-]+\.(png|svg)$/);
       expect(await logo.getAttribute('alt')).toBeTruthy();
     }
   });
@@ -437,7 +437,7 @@ test.describe('Cosmic Drift responsive experience', () => {
     await expect(page.locator('body')).toHaveAttribute('data-page', 'home');
     await expect(page.locator('#culture-brain, #personal-lab, #neo-terminal, #persona-quiz, #cbf-culture-portal')).toHaveCount(0);
     await expect(page.locator('#project-detail-dialog')).toHaveCount(1);
-    await expect(page.locator('script[src="culture.js"]')).toHaveCount(0);
+    await expect(page.locator('script[src="js/culture.js"]')).toHaveCount(0);
     await expect(page.locator('.site-header a[href="lab.html#culture-brain"]')).toBeVisible();
     await expect(page.locator('.site-header a[href="lab.html#personal-lab"]')).toBeVisible();
     await expect(page.locator('.section-rail a[aria-label="Lab"]')).toHaveAttribute('href', 'lab.html#personal-lab');
@@ -453,7 +453,7 @@ test.describe('Cosmic Drift responsive experience', () => {
     await expect(page.locator('#persona-quiz')).toBeVisible();
     await expect(page.locator('#cbf-culture-portal')).toBeAttached();
     await expect(page.locator('#project-detail-dialog')).toHaveCount(0);
-    await expect(page.locator('script[src="culture.js"]')).toHaveCount(1);
+    await expect(page.locator('script[src="js/culture.js"]')).toHaveCount(1);
     await expect(page.locator('.site-header')).toBeVisible();
     await expect(page.locator('.site-footer')).toBeVisible();
     await expect(page.locator('.section-rail')).toBeAttached();
@@ -542,7 +542,7 @@ test.describe('Cosmic Drift responsive experience', () => {
     await expect(mapLogos).toHaveCount(12);
     for (const logo of await mapLogos.all()) {
       const href = await logo.getAttribute('href');
-      expect(href).toMatch(/^assets\/logo-[a-z0-9-]+\.(png|svg)$/);
+      expect(href).toMatch(/^assets\/logos\/logo-[a-z0-9-]+\.(png|svg)$/);
       await expect.poll(async () => page.evaluate(async src => (await fetch(src)).ok, href)).toBe(true);
     }
     await page.locator('[data-orbit-filter="all"]').click();
@@ -569,7 +569,7 @@ test.describe('Cosmic Drift responsive experience', () => {
 
     await page.locator('#orbit-map [data-orbit-node="abyssal-oath"]').click();
     await expect(page.locator('#orbit-inspector h3')).toHaveText('Abyssal Oath');
-    await expect(page.locator('#orbit-inspector .orbit-inspector-logo img')).toHaveAttribute('src', 'assets/logo-abyssal-oath.svg');
+    await expect(page.locator('#orbit-inspector .orbit-inspector-logo img')).toHaveAttribute('src', 'assets/logos/logo-abyssal-oath.svg');
     await page.locator('#orbit-inspector [data-orbit-action="project"]').click();
     await expect(page.locator('#project-detail-title')).toHaveText('Abyssal Oath');
     await page.locator('.project-detail-close').click();
@@ -606,7 +606,7 @@ test.describe('Cosmic Drift responsive experience', () => {
     await expect(page.locator('#orbit-directory .orbit-dir-logo img')).toHaveCount(12);
     await page.locator('.orbit-dir-item[data-orbit-target="abyssal-oath"]').click();
     await expect(page.locator('#orbit-inspector h3')).toHaveText('Abyssal Oath');
-    await expect(page.locator('#orbit-inspector .orbit-inspector-logo img')).toHaveAttribute('src', 'assets/logo-abyssal-oath.svg');
+    await expect(page.locator('#orbit-inspector .orbit-inspector-logo img')).toHaveAttribute('src', 'assets/logos/logo-abyssal-oath.svg');
     await page.locator('[data-orbit-filter="tool"]').click();
     await expect(page.locator('.orbit-dir-item')).toHaveCount(9);
     await page.locator('.orbit-dir-item[data-orbit-target="python"]').click();
