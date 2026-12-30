@@ -17,11 +17,19 @@
 - `about.html` — profile, interests, philosophy, and FAQs
 - `contact.html` — contact details and social links
 - `lab.html` — Culture + Brain Fuel archive, terminal, and persona quiz
-- `styles.css` — responsive site-wide design system
-- `script.js` — site interactions, terminal, quiz, GitHub integration, and music player
-- `culture.js` — Culture + Brain Fuel library and its interactive tools
+- `css/styles.css` — responsive site-wide design system
+- `js/script.js` — site interactions, terminal, quiz, GitHub integration, and music player
+- `js/culture.js` — Culture + Brain Fuel library and its interactive tools
+- `js/knowledge.js` — shared AI Constellation relationship data
+- `js/constellation.js` — constellation map, YouTube Radar, and toolkit interactions
 - `assets/media/` — bundled media cover artwork
 - `assets/projects/` — selected project preview screenshots
+- `assets/logos/` — project logos
+- `assets/music/` — bundled tracks and cover artwork
+- `assets/audio/` — pronunciation audio
+- `assets/images/` — supporting site imagery
+- `assets/portraits/` — Multiverse portraits
+- `assets/cursor/` — custom cursor artwork
 - `tests/` — Playwright end-to-end tests
 - `playwright.config.mjs` — browser and local server configuration
 
