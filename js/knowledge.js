@@ -181,84 +181,84 @@
     },
     {
       id: "supercode", group: "project", label: "SuperCode", projectId: "supercode",
-      meta: "Collaborative browser IDE · Yjs + WebSockets", logoSrc: "assets/logo-supercode.png",
+      meta: "Collaborative browser IDE · Yjs + WebSockets", logoSrc: "assets/logos/logo-supercode.png",
       stack: ["react", "typescript", "javascript", "git", "open-source"],
       desc: "A collaborative browser IDE with shared rooms, multi-file editing, live HTML preview, and remote execution. Real-time sync uses WebSockets and Yjs.",
       why: "Shipped proof that real-time collaboration can feel crisp without heavyweight server state."
     },
     {
       id: "kinahub", group: "project", label: "KinaHub", projectId: "kinahub",
-      meta: "Location-aware marketplace · AI shopping help", logoSrc: "assets/logo-kinahub.png",
+      meta: "Location-aware marketplace · AI shopping help", logoSrc: "assets/logos/logo-kinahub.png",
       stack: ["react", "django", "postgresql", "python", "ai-tools", "git"],
       desc: "A location-aware marketplace with AI shopping help, a seller CRM, smart cart, and advanced product filters.",
       why: "Bridges relational backend structure with practical conversational AI."
     },
     {
       id: "ytdaily", group: "project", label: "Ytdaily", projectId: "ytdaily",
-      meta: "Parallel 4K YouTube workflow · systemd", logoSrc: "assets/logo-ytdaily.svg",
+      meta: "Parallel 4K YouTube workflow · systemd", logoSrc: "assets/logos/logo-ytdaily.svg",
       stack: ["python", "linux", "automation", "linux-craft", "git"],
       desc: "A Python service that watches YouTube channels, downloads up to 4K in parallel, skips sponsors with SponsorBlock, and runs through systemd.",
       why: "Pure distillation of the Linux automation and distraction-free learning ethos."
     },
     {
       id: "hyprland-cava", group: "project", label: "Hyprland Cava Underlay", projectId: "hyprland-cava-underlay",
-      meta: "Audio-reactive Wayland desktop underlay", logoSrc: "assets/logo-hyprland.svg",
+      meta: "Audio-reactive Wayland desktop underlay", logoSrc: "assets/logos/logo-hyprland.svg",
       stack: ["cpp", "linux", "linux-craft", "git"],
       desc: "Hyprland visuals fused with an audio-reactive Cava underlay for a desktop that feels alive.",
       why: "Desktop aesthetics engineered directly at the compositor layer."
     },
     {
       id: "repopulse", group: "project", label: "RepoPulse", projectId: "repopulse",
-      meta: "Live GitHub developer leaderboard", logoSrc: "assets/logo-repopulse.png",
+      meta: "Live GitHub developer leaderboard", logoSrc: "assets/logos/logo-repopulse.png",
       stack: ["react", "typescript", "javascript", "git", "open-source"],
       desc: "Real-time GitHub leaderboard and developer analytics dashboard — ranks classmates by contributions, stars, forks, and velocity using live GitHub GraphQL data.",
       why: "Turns commit graphs into visible momentum for student builders."
     },
     {
       id: "snapcode", group: "project", label: "Snapcode", projectId: "snapcode",
-      meta: "Firefox visual inspection extension", logoSrc: "assets/logo-snapcode.png",
+      meta: "Firefox visual inspection extension", logoSrc: "assets/logos/logo-snapcode.png",
       stack: ["javascript", "git", "open-source"],
       desc: "Firefox extension for instant visual element inspection — hover any element, click it, and get its HTML, computed CSS, robust selector, and a screenshot in a Markdown report.",
       why: "A tiny utility that removes the boring copy-paste loop from frontend debugging."
     },
     {
       id: "iphone-showcase", group: "project", label: "iPhone — The Engineering Marvel", projectId: "iphone-engineering",
-      meta: "Interactive 3D hardware showcase", logoSrc: "assets/logo-iphone.svg",
+      meta: "Interactive 3D hardware showcase", logoSrc: "assets/logos/logo-iphone.svg",
       stack: ["react", "javascript", "git"],
       desc: "Interactive deep dive into the iPhone — an immersive 3D showcase built with React Three Fiber, Framer Motion, and Tailwind.",
       why: "An experiment in making hardware engineering feel explorable rather than encyclopedic."
     },
     {
       id: "binodlivestock", group: "project", label: "BinodLivestock", projectId: "binodlivestock",
-      meta: "Livestock marketplace · Next.js + Prisma", logoSrc: "assets/logo-binodlivestock.png",
+      meta: "Livestock marketplace · Next.js + Prisma", logoSrc: "assets/logos/logo-binodlivestock.png",
       stack: ["typescript", "react", "postgresql", "git"],
       desc: "Full-stack livestock marketplace for buying and selling goats, chickens, and farm animals — built with Next.js, Express, Prisma, and PostgreSQL.",
       why: "Turns a local marketplace workflow into a complete full-stack product."
     },
     {
       id: "jillab", group: "project", label: "Jillab", projectId: "jillab",
-      meta: "Aesthetic personal site · video + music", logoSrc: "assets/logo-jillab.png",
+      meta: "Aesthetic personal site · video + music", logoSrc: "assets/logos/logo-jillab.png",
       stack: ["javascript", "git"],
       desc: "Aesthetic personal website with a video background, custom music player, snowfall effects, and a glowing cursor — pure HTML, CSS, and JavaScript.",
       why: "Shows how much atmosphere and interaction can ship without a framework."
     },
     {
       id: "rvx-ultralock", group: "project", label: "RVX-UltraLock", projectId: "rvx-ultralock",
-      meta: "Focus-first YouTube build · UltraLock", logoSrc: "assets/logo-rvx-ultralock.png",
+      meta: "Focus-first YouTube build · UltraLock", logoSrc: "assets/logos/logo-rvx-ultralock.png",
       stack: ["automation", "git"],
       desc: "Focus-first YouTube RVX build with UltraLock — block settings access for hours or permanently to kill distractions, built on ReVanced Extended patches for Android.",
       why: "Designs friction into the tool so attention stays on what was opened on purpose."
     },
     {
       id: "android17", group: "project", label: "Android 17 Cinnamon Bun", projectId: "android17",
-      meta: "Immersive Android showcase · browser simulator", logoSrc: "assets/logo-android17.svg",
+      meta: "Immersive Android showcase · browser simulator", logoSrc: "assets/logos/logo-android17.svg",
       stack: ["react", "typescript", "javascript", "git"],
       desc: "Immersive cinematic showcase for Android 17 “Cinnamon Bun” with a functional in-browser simulator covering AI-first features, adaptive UI, privacy upgrades, and migration notes.",
       why: "Makes a platform release feel explorable instead of like a changelog."
     },
     {
       id: "abyssal-oath", group: "project", label: "Abyssal Oath", projectId: "abyssal-oath",
-      meta: "Dark org site · Three.js + Web Audio", logoSrc: "assets/logo-abyssal-oath.svg",
+      meta: "Dark org site · Three.js + Web Audio", logoSrc: "assets/logos/logo-abyssal-oath.svg",
       stack: ["javascript", "open-source", "git"],
       desc: "Dark identity site for the Abyssal-oath GitHub organization — a forbidden digital cathedral with Three.js WebGL, procedural Web Audio, live GitHub data, and a constellation member map.",
       why: "A zero-dependency, zero-build experiment in atmosphere and open-source identity."
