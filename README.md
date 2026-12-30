@@ -8,11 +8,20 @@ A responsive personal website for Bikram Gole, also known as Aura Farmer. The si
 - `about.html` — personal profile, interests, philosophy, and FAQs
 - `contact.html` — email and social contact links
 - `lab.html` — Culture + Brain Fuel archive, terminal, and persona quiz
-- `styles.css` — shared Cosmic Drift design system and responsive layouts
-- `script.js` — navigation, terminal, quiz, GitHub data, music, and other interactions
-- `culture.js` — media archive, filters, details, favorites, notes, and custom entries
+- `css/styles.css` — shared Cosmic Drift design system and responsive layouts
+- `js/script.js` — navigation, terminal, quiz, GitHub data, music, and other interactions
+- `js/culture.js` — media archive, filters, details, favorites, notes, and custom entries
+- `js/knowledge.js` — shared AI Constellation relationship data
+- `js/constellation.js` — constellation map, YouTube Radar, and toolkit interactions
 - `assets/media/` — bundled book, movie, game, and anime cover artwork
 - `assets/projects/` — project preview screenshots
+- `assets/logos/` — project logos
+- `assets/music/` — bundled tracks and cover artwork
+- `assets/audio/` — pronunciation audio
+- `assets/images/` — supporting site imagery
+- `assets/portraits/` — Multiverse portraits
+- `assets/cursor/` — custom cursor artwork
+- `assets/fonts/`, `assets/constellation/`, `assets/tech/` — fonts and supporting artwork
 - `tests/` — Playwright end-to-end coverage
 
 There are no theme controls, alternate visual modes, theme URL parameters, or theme persistence.
