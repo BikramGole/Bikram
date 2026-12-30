@@ -288,7 +288,18 @@
       { name: "Neo", description: "A path through the Matrix.", src: "assets/Bikram-pic/Neo.webp", alt: "Bikram as Neo in a green digital world", glow: "rgba(64, 166, 128, .18)" },
       { name: "Napoleon", description: "A strategist from another age.", src: "assets/Bikram-pic/Nepolean.webp", alt: "Bikram imagined as Napoleon", glow: "rgba(177, 113, 78, .2)" },
       { name: "Isaac Newton", description: "Gravity, motion, and first principles.", src: "assets/Bikram-pic/Newton.webp", alt: "Bikram imagined as Isaac Newton", glow: "rgba(145, 122, 94, .19)" },
-      { name: "Steve Jobs", description: "A focus on craft and technology.", src: "assets/Bikram-pic/Stevejobs.webp", alt: "Bikram imagined as Steve Jobs", glow: "rgba(144, 151, 171, .2)" }
+      { name: "Steve Jobs", description: "A focus on craft and technology.", src: "assets/Bikram-pic/Stevejobs.webp", alt: "Bikram imagined as Steve Jobs", glow: "rgba(144, 151, 171, .2)" },
+      { name: "Alexander the Great", description: "Mapping the edge of the known world.", src: "assets/Bikram-pic/AlexanderTheGreat.webp", alt: "Bikram imagined as Alexander the Great in armor", glow: "rgba(196, 146, 74, .22)" },
+      { name: "Batman", description: "The night shift, with a stricter moral code.", src: "assets/Bikram-pic/Batman.webp", alt: "Bikram as Batman in dark armor", glow: "rgba(91, 119, 164, .2)" },
+      { name: "Buddha", description: "Stillness beneath the noise.", src: "assets/Bikram-pic/Buddha.webp", alt: "Bikram as Buddha meditating beneath a tree", glow: "rgba(222, 163, 74, .22)" },
+      { name: "The $67 Bill", description: "Currency from a universe that hasn't been minted yet.", src: "assets/Bikram-pic/Dollar.webp", alt: "Bikram featured on a fictional sixty-seven dollar bill", glow: "rgba(102, 151, 104, .2)" },
+      { name: "Iron Man", description: "Engineering a way out, one suit at a time.", src: "assets/Bikram-pic/Ironman.webp", alt: "Bikram as Iron Man with a glowing repulsor", glow: "rgba(214, 92, 68, .22)" },
+      { name: "Itachi Uchiha", description: "Strength measured in sacrifice.", src: "assets/Bikram-pic/Itachi.webp", alt: "Bikram as Itachi Uchiha beneath a red moon", glow: "rgba(176, 64, 82, .22)" },
+      { name: "Kakashi Hatake", description: "Calm hands, sharp instincts, one visible eye.", src: "assets/Bikram-pic/Kakashi.webp", alt: "Bikram as Kakashi Hatake with a leaf village headband", glow: "rgba(111, 139, 172, .2)" },
+      { name: "Minecraft", description: "Building worlds one block at a time.", src: "assets/Bikram-pic/Minecraft.webp", alt: "Bikram as a Minecraft character in a block-built city", glow: "rgba(105, 154, 222, .2)" },
+      { name: "Sun Wukong", description: "A restless legend with a staff and a crown.", src: "assets/Bikram-pic/Wukong.webp", alt: "Bikram as Sun Wukong holding his staff", glow: "rgba(205, 155, 80, .22)" },
+      { name: "Light Yagami", description: "A sharp mind with a dangerous amount of certainty.", src: "assets/Bikram-pic/LightYagami.webp", alt: "Bikram as Light Yagami laughing in a dark suit", glow: "rgba(148, 120, 94, .18)" },
+      { name: "Satoru Gojo", description: "Limitless energy, playful confidence.", src: "assets/Bikram-pic/Gojo.webp", alt: "Bikram as Satoru Gojo with white hair and blue energy", glow: "rgba(82, 146, 255, .26)" }
     ];
     const stage = $("#multiverse-stage");
     const imageA = $("#multiverse-image-a");
@@ -370,10 +381,14 @@
         window.clearTimeout(animationTimer);
         animationTimer = window.setTimeout(() => stage.classList.remove("is-changing"), 850);
 
-        if (window.innerWidth < 768) {
-          const activeThumbnail = thumbnails[index];
+        const activeThumbnail = thumbnails[index];
+        if (activeThumbnail && selector.scrollWidth > selector.clientWidth) {
+          const maxScroll = selector.scrollWidth - selector.clientWidth;
           const targetLeft = activeThumbnail.offsetLeft - selector.offsetLeft - (selector.clientWidth - activeThumbnail.clientWidth) / 2;
-          selector.scrollTo({ left: targetLeft, behavior: reducedMotionPreference.matches ? "auto" : "smooth" });
+          selector.scrollTo({
+            left: Math.max(0, Math.min(targetLeft, maxScroll)),
+            behavior: reducedMotionPreference.matches ? "auto" : "smooth"
+          });
         }
       };
 
