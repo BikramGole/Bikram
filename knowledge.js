@@ -13,15 +13,6 @@
 
   const NODES = [
     {
-      id: "ai-explained", group: "feed", label: "AI Explained", handle: "@aiexplained-official",
-      meta: "Deep analysis · Benchmarks & papers",
-      desc: "Calm, methodical breakdowns of frontier AI releases, hidden benchmark flaws, and what arXiv papers actually prove beneath the marketing headlines.",
-      why: "Keeps my mental model calibrated on genuine capability jumps instead of viral demo hype.",
-      takeaway: "Test what models actually fail on before believing the keynote chart.",
-      avatar: "assets/constellation/ai-explained.webp", signal: "curves",
-      url: "https://www.youtube.com/@aiexplained-official", actionLabel: "Open YouTube channel"
-    },
-    {
       id: "matt-wolfe", group: "feed", label: "Matt Wolfe", handle: "@mreflow",
       meta: "Weekly AI radar · Tools & launches",
       desc: "A fast, well-filtered weekly scan across model launches, practical developer software, and open-weight ecosystems.",
@@ -56,6 +47,24 @@
       takeaway: "Learn the primitives fast so new frameworks become ten-minute reads.",
       avatar: "assets/constellation/fireship.webp", signal: "pulse",
       url: "https://www.youtube.com/@Fireship", actionLabel: "Open YouTube channel"
+    },
+    {
+      id: "vaibhav-sisinty", group: "feed", label: "Vaibhav Sisinty", handle: "@vaibhavsisinty",
+      meta: "AI workflows · Tools, growth & leverage",
+      desc: "Fast, practical breakdowns of new AI tools, prompts, and operating workflows for builders, creators, and founders.",
+      why: "Shows how to turn AI releases into repeatable leverage instead of one-off demos.",
+      takeaway: "Pick one workflow that saves hours, then systemize it before chasing the next launch.",
+      avatar: "assets/constellation/vaibhav-sisinty.webp", signal: "radar",
+      url: "https://www.youtube.com/@vaibhavsisinty", actionLabel: "Open YouTube channel"
+    },
+    {
+      id: "vivek-mishra", group: "feed", label: "Vivek Mishra", handle: "@vivekmishrayt",
+      meta: "AI automation · n8n, agents & app building",
+      desc: "Hands-on builds and long-form walkthroughs covering n8n automations, AI agents, vibe-coded apps, and turning them into products.",
+      why: "Closest to the systems I actually ship: practical automation, APIs, and full-stack execution.",
+      takeaway: "Build the workflow end to end, then automate the boring handoffs.",
+      avatar: "assets/constellation/vivek-mishra.webp", signal: "pulse",
+      url: "https://www.youtube.com/@vivekmishrayt", actionLabel: "Open YouTube channel"
     },
     {
       id: "sam-altman", group: "operator", label: "Sam Altman",
@@ -222,7 +231,8 @@
   ];
 
   const CURATED_EDGES = [
-    ["ai-explained", "dario-amodei"], ["ai-explained", "sam-altman"], ["ai-explained", "ai-tools"], ["ai-explained", "python"],
+    ["vaibhav-sisinty", "ai-tools"], ["vaibhav-sisinty", "automation"], ["vaibhav-sisinty", "sam-altman"], ["vaibhav-sisinty", "kinahub"],
+    ["vivek-mishra", "ai-tools"], ["vivek-mishra", "automation"], ["vivek-mishra", "typescript"], ["vivek-mishra", "kinahub"],
     ["matt-wolfe", "sam-altman"], ["matt-wolfe", "ai-tools"], ["matt-wolfe", "automation"], ["matt-wolfe", "typescript"], ["matt-wolfe", "kinahub"],
     ["luke-smith", "linux-craft"], ["luke-smith", "linus-torvalds"], ["luke-smith", "cpp"], ["luke-smith", "linux"], ["luke-smith", "ytdaily"],
     ["mental-outlaw", "linux-craft"], ["mental-outlaw", "open-source"], ["mental-outlaw", "linus-torvalds"], ["mental-outlaw", "linux"], ["mental-outlaw", "git"],
