@@ -91,11 +91,6 @@
     return null;
   }
 
-  function projectForNode(node) {
-    if (!node?.projectId) return null;
-    return NODES.find(item => item.projectId === node.projectId) || null;
-  }
-
   function makeSvg(tag, attributes = {}, text) {
     const element = document.createElementNS(SVG_NS, tag);
     Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, String(value)));
@@ -108,12 +103,16 @@
     operator: [[170, 178], [400, 178], [625, 178], [870, 178]],
     thesis: [[160, 302], [385, 302], [620, 302], [860, 302]],
     tool: [[80, 428], [185, 428], [290, 428], [395, 428], [500, 428], [605, 428], [710, 428], [815, 428], [930, 428]],
-    project: [[95, 558], [230, 558], [360, 558], [495, 558], [625, 558], [760, 558], [890, 558]]
+    project: [
+      [90, 568], [256, 568], [422, 568], [588, 568], [754, 568], [920, 568],
+      [90, 652], [256, 652], [422, 652], [588, 652], [754, 652], [920, 652]
+    ]
   };
 
   const shortLabels = {
     "hyprland-cava": "Hyprland Cava",
     "iphone-showcase": "iPhone",
+    "android17": "Android 17",
     "ai-tools": "Useful AI",
     "linux-craft": "Linux Craft",
     "open-source": "Open Source"
@@ -124,7 +123,7 @@
     { group: "operator", top: 118, bottom: 236, label: "OPERATORS / PEOPLE I WATCH" },
     { group: "thesis", top: 242, bottom: 360, label: "THESIS / BUILD IDEAS" },
     { group: "tool", top: 366, bottom: 496, label: "TOOLKIT / TOOLS IN MY ORBIT" },
-    { group: "project", top: 502, bottom: 614, label: "BUILDS / SHIPPED PROJECTS" }
+    { group: "project", top: 502, bottom: 700, label: "BUILDS / SHIPPED PROJECTS" }
   ];
 
   const nodePositions = new Map();
@@ -233,6 +232,43 @@
             cy,
             r: 16
           }));
+        } else if (group === "project" && node.logoSrc) {
+          const clipId = `orbit-logo-clip-${node.id}`;
+          const clipPath = makeSvg("clipPath", { id: clipId });
+          clipPath.appendChild(makeSvg("rect", {
+            x: cx - 15,
+            y: cy - 15,
+            width: 30,
+            height: 30,
+            rx: 9
+          }));
+          defs.appendChild(clipPath);
+          groupNode.appendChild(makeSvg("rect", {
+            class: "orbit-node-logo-bg",
+            x: cx - 15,
+            y: cy - 15,
+            width: 30,
+            height: 30,
+            rx: 9
+          }));
+          groupNode.appendChild(makeSvg("image", {
+            class: "orbit-node-logo",
+            href: node.logoSrc,
+            x: cx - 12,
+            y: cy - 12,
+            width: 24,
+            height: 24,
+            preserveAspectRatio: "xMidYMid meet",
+            "clip-path": `url(#${clipId})`
+          }));
+          groupNode.appendChild(makeSvg("rect", {
+            class: "orbit-node-logo-frame",
+            x: cx - 15,
+            y: cy - 15,
+            width: 30,
+            height: 30,
+            rx: 9
+          }));
         } else if (group === "project") {
           groupNode.appendChild(makeSvg("rect", {
             class: "orbit-node-core",
@@ -328,14 +364,23 @@
         button.type = "button";
         button.dataset.orbitTarget = node.id;
         button.setAttribute("aria-pressed", "false");
-        const dot = document.createElement("span");
-        dot.className = `orbit-dot orbit-dot--${group}`;
-        dot.setAttribute("aria-hidden", "true");
+        const icon = document.createElement("span");
+        icon.setAttribute("aria-hidden", "true");
+        if (node.group === "project" && node.logoSrc) {
+          icon.className = "orbit-dir-logo";
+          const image = document.createElement("img");
+          image.src = node.logoSrc;
+          image.alt = "";
+          image.loading = "lazy";
+          icon.appendChild(image);
+        } else {
+          icon.className = `orbit-dot orbit-dot--${group}`;
+        }
         const label = document.createElement("span");
         label.textContent = node.label;
         const meta = document.createElement("small");
         meta.textContent = node.meta || "";
-        button.append(dot, label, meta);
+        button.append(icon, label, meta);
         list.appendChild(button);
       });
       section.appendChild(list);
@@ -452,7 +497,11 @@
     el.mapInspector.innerHTML = `
       <p class="orbit-kicker">${GROUPS[node.group].kicker}</p>
       <div class="orbit-inspector-head">
-        ${node.avatar ? `<img class="orbit-inspector-avatar" src="${node.avatar}" alt="" width="52" height="52" loading="lazy"/>` : ""}
+        ${node.logoSrc
+          ? `<span class="orbit-inspector-logo" aria-hidden="true"><img src="${node.logoSrc}" alt="" loading="lazy"/></span>`
+          : node.avatar
+            ? `<img class="orbit-inspector-avatar" src="${node.avatar}" alt="" width="52" height="52" loading="lazy"/>`
+            : ""}
         <div>
           <h3>${node.label}</h3>
           <p>${node.meta || node.handle || ""}</p>
