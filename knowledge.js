@@ -227,6 +227,41 @@
       stack: ["react", "javascript", "git"],
       desc: "Interactive deep dive into the iPhone — an immersive 3D showcase built with React Three Fiber, Framer Motion, and Tailwind.",
       why: "An experiment in making hardware engineering feel explorable rather than encyclopedic."
+    },
+    {
+      id: "binodlivestock", group: "project", label: "BinodLivestock", projectId: "binodlivestock",
+      meta: "Livestock marketplace · Next.js + Prisma", logoSrc: "assets/logo-binodlivestock.png",
+      stack: ["typescript", "react", "postgresql", "git"],
+      desc: "Full-stack livestock marketplace for buying and selling goats, chickens, and farm animals — built with Next.js, Express, Prisma, and PostgreSQL.",
+      why: "Turns a local marketplace workflow into a complete full-stack product."
+    },
+    {
+      id: "jillab", group: "project", label: "Jillab", projectId: "jillab",
+      meta: "Aesthetic personal site · video + music", logoSrc: "assets/logo-jillab.png",
+      stack: ["javascript", "git"],
+      desc: "Aesthetic personal website with a video background, custom music player, snowfall effects, and a glowing cursor — pure HTML, CSS, and JavaScript.",
+      why: "Shows how much atmosphere and interaction can ship without a framework."
+    },
+    {
+      id: "rvx-ultralock", group: "project", label: "RVX-UltraLock", projectId: "rvx-ultralock",
+      meta: "Focus-first YouTube build · UltraLock", logoSrc: "assets/logo-rvx-ultralock.png",
+      stack: ["automation", "git"],
+      desc: "Focus-first YouTube RVX build with UltraLock — block settings access for hours or permanently to kill distractions, built on ReVanced Extended patches for Android.",
+      why: "Designs friction into the tool so attention stays on what was opened on purpose."
+    },
+    {
+      id: "android17", group: "project", label: "Android 17 Cinnamon Bun", projectId: "android17",
+      meta: "Immersive Android showcase · browser simulator", logoSrc: "assets/logo-android17.svg",
+      stack: ["react", "typescript", "javascript", "git"],
+      desc: "Immersive cinematic showcase for Android 17 “Cinnamon Bun” with a functional in-browser simulator covering AI-first features, adaptive UI, privacy upgrades, and migration notes.",
+      why: "Makes a platform release feel explorable instead of like a changelog."
+    },
+    {
+      id: "abyssal-oath", group: "project", label: "Abyssal Oath", projectId: "abyssal-oath",
+      meta: "Dark org site · Three.js + Web Audio", logoSrc: "assets/logo-abyssal-oath.svg",
+      stack: ["javascript", "open-source", "git"],
+      desc: "Dark identity site for the Abyssal-oath GitHub organization — a forbidden digital cathedral with Three.js WebGL, procedural Web Audio, live GitHub data, and a constellation member map.",
+      why: "A zero-dependency, zero-build experiment in atmosphere and open-source identity."
     }
   ];
 
