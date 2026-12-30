@@ -321,6 +321,21 @@ test.describe('Cosmic Drift responsive experience', () => {
     }
   });
 
+  test('shows a project logo for every listed project', async ({ page }) => {
+    await page.goto('/');
+    const cards = page.locator('#project-spotlight article[data-project]');
+    await expect(cards).toHaveCount(12);
+    await page.locator('#project-spotlight .project-archive summary').click();
+    const logos = cards.locator('.spotlight-logo');
+    await expect(logos).toHaveCount(12);
+    for (const logo of await logos.all()) {
+      await logo.scrollIntoViewIfNeeded();
+      await expect.poll(() => logo.evaluate(node => node.complete && node.naturalWidth > 0)).toBe(true);
+      expect(await logo.getAttribute('src')).toMatch(/^assets\/logo-[a-z0-9-]+\.(png|svg)$/);
+      expect(await logo.getAttribute('alt')).toBeTruthy();
+    }
+  });
+
   test('opens project details from previews and links public project repositories', async ({ page }) => {
     await page.goto('/');
     const archive = page.locator('#project-spotlight .project-archive');
