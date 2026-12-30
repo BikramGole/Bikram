@@ -483,9 +483,9 @@ main > .personal-lab { margin-top: clamp(4rem, 9vw, 7.5rem); }
 .multiverse-controls { display: flex; flex: 0 0 auto; gap: .35rem; }
 .multiverse-control { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid rgba(219, 231, 255, .24); border-radius: 50%; color: #eff5ff; background: rgba(7, 12, 23, .62); cursor: pointer; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
 .multiverse-control:hover { transform: translateY(-1px); border-color: rgba(139, 220, 255, .55); background: rgba(31, 52, 78, .78); }
-.multiverse-selector { display: flex; gap: .45rem; overflow-x: auto; padding: .08rem .05rem .4rem; scrollbar-width: none; }
+.multiverse-selector { display: flex; gap: .45rem; overflow-x: auto; padding: .08rem .05rem .4rem; scrollbar-width: none; scroll-snap-type: x proximity; }
 .multiverse-selector::-webkit-scrollbar { display: none; }
-.multiverse-thumb { position: relative; display: block; flex: 1 1 0; min-width: 0; height: 58px; overflow: hidden; padding: 0; border: 0; border-radius: 8px; opacity: .62; background: #0a1020; cursor: pointer; transition: opacity .2s ease, transform .2s ease; }
+.multiverse-thumb { position: relative; display: block; flex: 1 0 58px; min-width: 58px; max-width: 76px; height: 58px; overflow: hidden; padding: 0; border: 0; border-radius: 8px; opacity: .62; background: #0a1020; cursor: pointer; scroll-snap-align: center; transition: opacity .2s ease, transform .2s ease; }
 .multiverse-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 34%; }
 .multiverse-thumb span { position: absolute; right: 18%; bottom: 0; left: 18%; height: 2px; border-radius: 2px; background: #8bdcff; opacity: 0; transform: scaleX(.45); transition: opacity .22s ease, transform .22s ease; }
 .multiverse-thumb:hover { opacity: .9; transform: translateY(-1px); }
@@ -1712,7 +1712,7 @@ body[data-page="contact"] main > section + section { margin-top: clamp(2rem, 4vw
   .hero-details .hero-actions { order: -1; margin-top: .15rem; margin-bottom: .75rem; }
   #hero-name { font-size: clamp(2.6rem, 10vw, 4.4rem); }
   .multiverse-stage { height: clamp(260px, 75vw, 330px); }
-  .multiverse-thumb { flex: 0 0 58px; }
+  .multiverse-thumb { flex: 0 0 58px; max-width: 58px; }
   .projects-heading { align-items: start; flex-direction: column; gap: .6rem; }
   .projects-github { margin-top: .15rem; }
   #about-orbit { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
@@ -1744,7 +1744,7 @@ body[data-page="contact"] main > section + section { margin-top: clamp(2rem, 4vw
   .hero-actions .palette-quick { display: none; }
   .multiverse-stage { height: clamp(300px, 88vw, 360px); }
   .multiverse-stage-bottom { right: .75rem; bottom: .75rem; left: .75rem; }
-  .multiverse-thumb { flex-basis: 54px; height: 54px; }
+  .multiverse-thumb { flex-basis: 54px; min-width: 54px; max-width: 54px; height: 54px; }
   .multiverse-selector { gap: .4rem; margin-inline: -.15rem; padding-inline: .15rem; }
   .multiverse-identity h2 { font-size: 1.38rem; }
   .multiverse-identity p { max-width: 25ch; font-size: .75rem; }
