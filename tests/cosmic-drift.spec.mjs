@@ -201,28 +201,46 @@ test.describe('Cosmic Drift responsive experience', () => {
     }
   });
 
-  test('loads and controls all eight Multiverse portraits', async ({ page }) => {
+  test('loads and controls all nineteen Multiverse portraits', async ({ page }) => {
     await page.goto('/');
     const picker = page.locator('#multiverse-selector');
     const thumbnails = picker.locator('.multiverse-thumb');
-    await expect(thumbnails).toHaveCount(8);
+    await expect(thumbnails).toHaveCount(19);
     await expect(page.locator('.multiverse-stage-top, #multiverse-current, .multiverse-mark')).toHaveCount(0);
     await expect(page.locator('#multiverse-name')).toHaveText('Bikram Gole');
-    const names = ['Bikram Gole', 'Albert Einstein', 'Elon Musk', 'Goku', 'Neo', 'Napoleon', 'Isaac Newton', 'Steve Jobs'];
+    const names = [
+      'Bikram Gole', 'Albert Einstein', 'Elon Musk', 'Goku', 'Neo', 'Napoleon', 'Isaac Newton', 'Steve Jobs',
+      'Alexander the Great', 'Batman', 'Buddha', 'The $67 Bill', 'Iron Man', 'Itachi Uchiha', 'Kakashi Hatake',
+      'Minecraft', 'Sun Wukong', 'Light Yagami', 'Satoru Gojo'
+    ];
 
     for (let index = 0; index < names.length; index += 1) {
       const thumbnail = thumbnails.nth(index);
+      await thumbnail.scrollIntoViewIfNeeded();
+      await thumbnail.click();
       await expect.poll(() => thumbnail.locator('img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
       expect(await thumbnail.locator('img').getAttribute('src')).toMatch(/^assets\/Bikram-pic\/.+\.webp$/);
-      await thumbnail.click();
       await expect(page.locator('#multiverse-name')).toHaveText(names[index]);
       await expect(thumbnail).toHaveAttribute('aria-pressed', 'true');
     }
     await page.locator('#multiverse-previous').click();
-    await expect(page.locator('#multiverse-name')).toHaveText('Isaac Newton');
+    await expect(page.locator('#multiverse-name')).toHaveText('Light Yagami');
     await page.locator('#multiverse').focus();
     await page.keyboard.press('ArrowRight');
-    await expect(page.locator('#multiverse-name')).toHaveText('Steve Jobs');
+    await expect(page.locator('#multiverse-name')).toHaveText('Satoru Gojo');
+
+    await expect.poll(() => page.evaluate(() => {
+      const selector = document.querySelector('#multiverse-selector');
+      const active = selector.querySelector('.multiverse-thumb.is-active');
+      const strip = selector.getBoundingClientRect();
+      const thumb = active.getBoundingClientRect();
+      return thumb.left >= strip.left - 1 && thumb.right <= strip.right + 1;
+    })).toBe(true);
+    const desktopLayout = await page.evaluate(() => {
+      const selector = document.querySelector('#multiverse-selector');
+      return { clientWidth: selector.clientWidth, scrollWidth: selector.scrollWidth };
+    });
+    expect(desktopLayout.scrollWidth).toBeGreaterThan(desktopLayout.clientWidth);
 
     await page.setViewportSize({ width: 390, height: 844 });
     const mobileLayout = await page.evaluate(() => ({
