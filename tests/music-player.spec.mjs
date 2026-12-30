@@ -32,7 +32,7 @@ test.describe('Aura Music Player Feature & Aesthetic Tests', () => {
 
     const art = page.locator('#mo-art');
     await expect(art).toBeVisible();
-    await expect(art).toHaveAttribute('src', /neffex-cover\.png/);
+    await expect(art).toHaveAttribute('src', /cover-best-of-me\.svg/);
 
     const vinyl = page.locator('#mo-vinyl');
     await expect(vinyl).toBeAttached();
@@ -130,7 +130,7 @@ test.describe('Aura Music Player Feature & Aesthetic Tests', () => {
 
     // Verify title and album art updated to Destiny
     await expect(page.locator('#mo-title')).toHaveText('Destiny');
-    await expect(page.locator('#mo-art')).toHaveAttribute('src', /neffex-destiny-cover\.png/);
+    await expect(page.locator('#mo-art')).toHaveAttribute('src', /cover-destiny\.svg/);
   });
 
   test('Overlay closes on backdrop click and Esc key', async ({ page }) => {
