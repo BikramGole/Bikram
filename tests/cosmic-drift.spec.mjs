@@ -489,4 +489,213 @@ test.describe('Cosmic Drift responsive experience', () => {
     expect(widths.document).toBe(widths.viewport);
     expect(widths.panel).toBeLessThanOrEqual(widths.viewport);
   });
+
+  test('connects the constellation graph, YouTube radar, toolkit, and shipped projects', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto('/');
+    await expect(page.locator('#orbit-map .orbit-node')).toHaveCount(29);
+    await expect(page.locator('#orbit-map .orbit-edge')).not.toHaveCount(0);
+    await expect(page.locator('.radar-card')).toHaveCount(5);
+    await expect(page.locator('#orbit-inspector')).toContainText('Every signal connects.');
+    await expect(page.locator('#ai-constellation')).not.toContainText('Gongabu');
+
+    await page.locator('[data-orbit-filter="project"]').click();
+    await expect(page.locator('#orbit-status')).toContainText('7 of 29 nodes shown');
+    await page.locator('[data-orbit-filter="all"]').click();
+    await page.locator('#orbit-search').fill('visual inspection');
+    await expect(page.locator('#orbit-status')).toContainText('1 of 29 nodes shown for “visual inspection”');
+    await page.locator('#orbit-reset').click();
+    await expect(page.locator('#orbit-status')).toHaveText('29 nodes · 85 connections');
+
+    await page.locator('#orbit-map [data-orbit-node="kinahub"]').click();
+    await expect(page.locator('#orbit-inspector h3')).toHaveText('KinaHub');
+    await page.locator('#orbit-inspector [data-orbit-action="project"]').click();
+    await expect(page.locator('#project-detail-dialog')).toBeVisible();
+    await expect(page.locator('#project-detail-title')).toHaveText('KinaHub');
+    await page.locator('.project-detail-close').click();
+    await expect(page.locator('#orbit-inspector [data-orbit-action="project"]')).toBeFocused();
+
+    await page.locator('[data-radar-id="fireship"]').click();
+    await expect(page.locator('#radar-dialog')).toBeVisible();
+    await expect(page.locator('#radar-dialog-title')).toHaveText('Fireship');
+    await page.locator('#radar-dialog-map').click();
+    await expect(page.locator('#radar-dialog')).toBeHidden();
+    await expect(page.locator('#orbit-inspector h3')).toHaveText('Fireship');
+    await expect(page.locator('#orbit-map [data-orbit-node="fireship"]')).toBeFocused();
+
+    await expect(page.locator('.toolkit-tab')).toHaveCount(3);
+    await expect(page.locator('.toolkit-tool')).toHaveCount(4);
+    await page.locator('#toolkit-tab-web').click();
+    await expect(page.locator('.toolkit-tool')).toHaveCount(5);
+    await page.locator('[data-toolkit-tool="django"]').click();
+    await expect(page.locator('#toolkit-inspector h3')).toHaveText('Django');
+    await expect(page.locator('#toolkit-inspector')).toContainText('KinaHub');
+    await page.locator('#toolkit-inspector [data-toolkit-action="project"]').first().click();
+    await expect(page.locator('#project-detail-dialog')).toBeVisible();
+    await expect(page.locator('#project-detail-title')).toHaveText('KinaHub');
+    await page.locator('.project-detail-close').click();
+
+    await page.locator('#toolkit-tab-exploring').click();
+    await expect(page.locator('.toolkit-tool')).toHaveCount(3);
+    await expect(page.locator('#toolkit-list')).toContainText('Useful AI');
+    await expect(page.locator('#toolkit-list')).toContainText('Automation');
+    await expect(page.locator('#toolkit-list')).toContainText('Open Source');
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('turns the constellation into a searchable directory on narrow screens', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await expect(page.locator('#orbit-map-wrap')).toBeHidden();
+    await expect(page.locator('#orbit-directory')).toBeVisible();
+    await expect(page.locator('.orbit-dir-item')).toHaveCount(29);
+    await page.locator('[data-orbit-filter="tool"]').click();
+    await expect(page.locator('.orbit-dir-item')).toHaveCount(9);
+    await page.locator('.orbit-dir-item[data-orbit-target="python"]').click();
+    await expect(page.locator('#orbit-inspector h3')).toHaveText('Python');
+    await page.locator('#orbit-inspector [data-orbit-action="toolkit"]').click();
+    await expect(page.locator('#toolkit-inspector h3')).toHaveText('Python');
+    await expect(page.locator('[data-toolkit-tool="python"]')).toBeFocused();
+    await page.locator('.radar-open').first().click();
+    await expect(page.locator('#radar-dialog')).toBeVisible();
+    await page.locator('#radar-dialog-map').click();
+    await expect(page.locator('.orbit-dir-item[data-orbit-target="ai-explained"]')).toBeFocused();
+  });
+
+  test('surfaces Culture and The Lab through discovery cards and contextual next links', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto('/');
+
+    await expect(page.locator('#discover-orbit .discover-card')).toHaveCount(2);
+    const order = await page.evaluate(() => {
+      const siblings = [...document.querySelector('main').children];
+      return ['about-orbit', 'discover-orbit', 'ai-constellation'].map(id => siblings.indexOf(document.getElementById(id)));
+    });
+    expect(order[0]).toBeGreaterThanOrEqual(0);
+    expect(order[0]).toBeLessThan(order[1]);
+    expect(order[1]).toBeLessThan(order[2]);
+
+    const cultureCard = page.getByRole('link', { name: 'Culture + Brain Fuel Explore my collection' });
+    await expect(cultureCard).toHaveAttribute('href', 'lab.html#culture-brain');
+    await expect(cultureCard).toContainText('Books, movies, games and anime that shape how I think.');
+    await expect(cultureCard).toContainText('Explore my collection');
+    const labCard = page.getByRole('link', { name: 'The Lab Enter the Lab' });
+    await expect(labCard).toHaveAttribute('href', 'lab.html#personal-lab');
+    await expect(labCard).toContainText('Experiments, interactive tools and things I build beyond ordinary projects.');
+    await expect(labCard).toContainText('Enter the Lab');
+
+    await page.locator('#discover-orbit').scrollIntoViewIfNeeded();
+    await expect.poll(() => page.locator('#discover-orbit img').evaluateAll(images => (
+      images.length === 4 && images.every(image => image.complete && image.naturalWidth > 0)
+    ))).toBe(true);
+
+    await cultureCard.click();
+    await expect(page).toHaveURL(/\/lab\.html#culture-brain$/);
+    await expect(page.locator('#culture-brain')).toBeInViewport();
+    await expect(page.locator('#culture-brain .section-next a')).toHaveAttribute('href', '#personal-lab');
+    await expect(page.locator('#culture-brain .section-next a')).toContainText('Explore the Lab');
+    await expect(page.locator('#personal-lab > .section-next a')).toHaveAttribute('href', '#culture-brain');
+    await expect(page.locator('#personal-lab > .section-next a')).toContainText('Discover Culture');
+
+    await page.goto('/');
+    await page.getByRole('link', { name: 'The Lab Enter the Lab' }).click();
+    await expect(page).toHaveURL(/\/lab\.html#personal-lab$/);
+    await expect(page.locator('#personal-lab')).toBeInViewport();
+
+    await page.goto('/');
+    const workNext = page.locator('#project-spotlight .section-next a');
+    await expect(workNext).toHaveAttribute('href', 'lab.html#personal-lab');
+    await expect(workNext).toContainText('Explore the Lab');
+    await workNext.click();
+    await expect(page).toHaveURL(/\/lab\.html#personal-lab$/);
+
+    await page.goto('/about.html');
+    const aboutNext = page.locator('main > .section-next a');
+    await expect(aboutNext).toHaveAttribute('href', 'index.html#project-spotlight');
+    await expect(aboutNext).toContainText('Explore my work');
+    await aboutNext.click();
+    await expect(page).toHaveURL(/\/index\.html#project-spotlight$/);
+    await expect(page.locator('#project-spotlight')).toBeInViewport();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.locator('#discover-orbit').scrollIntoViewIfNeeded();
+    const cards = await page.locator('#discover-orbit .discover-card').evaluateAll(nodes => nodes.map(node => {
+      const rect = node.getBoundingClientRect();
+      return { top: rect.top, left: rect.left, right: rect.right };
+    }));
+    expect(cards).toHaveLength(2);
+    expect(cards[0].top).toBeLessThan(cards[1].top);
+    for (const card of cards) {
+      expect(card.left).toBeGreaterThanOrEqual(0);
+      expect(card.right).toBeLessThanOrEqual(390);
+    }
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('provides complete footer navigation and working targets on every page', async ({ page }) => {
+    const footers = {
+      '/': {
+        labels: ['Home', 'Work', 'Culture', 'Lab', 'About', 'Contact'],
+        hrefs: ['index.html', '#project-spotlight', 'lab.html#culture-brain', 'lab.html#personal-lab', 'about.html', 'contact.html']
+      },
+      '/lab.html': {
+        labels: ['Home', 'Work', 'Culture', 'Lab', 'About', 'Contact'],
+        hrefs: ['index.html', 'index.html#project-spotlight', '#culture-brain', '#personal-lab', 'about.html', 'contact.html']
+      },
+      '/about.html': {
+        labels: ['Home', 'Work', 'Culture', 'Lab', 'About', 'Contact'],
+        hrefs: ['index.html#hero-zone', 'index.html#project-spotlight', 'lab.html#culture-brain', 'lab.html#personal-lab', 'about.html', 'contact.html']
+      },
+      '/contact.html': {
+        labels: ['Home', 'Work', 'Culture', 'Lab', 'About', 'Contact'],
+        hrefs: ['index.html#hero-zone', 'index.html#project-spotlight', 'lab.html#culture-brain', 'lab.html#personal-lab', 'about.html', 'contact.html']
+      }
+    };
+    const targets = new Set();
+    for (const [path, expected] of Object.entries(footers)) {
+      await page.goto(path);
+      const links = page.locator('.site-footer .footer-nav a');
+      await expect(links).toHaveCount(6);
+      expect((await links.allTextContents()).map(text => text.trim())).toEqual(expected.labels);
+      const hrefs = await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
+      expect(hrefs).toEqual(expected.hrefs);
+      for (const href of hrefs) targets.add(new URL(href, page.url()).href);
+    }
+
+    for (const url of targets) {
+      const target = new URL(url);
+      const response = await page.request.get(`${target.origin}${target.pathname}`);
+      expect(response.ok(), `route should load: ${target.pathname}`).toBe(true);
+      if (target.hash) {
+        await page.goto(url);
+        await expect(page.locator(target.hash), `anchor should exist: ${url}`).toHaveCount(1);
+      }
+    }
+
+    await page.setViewportSize({ width: 320, height: 800 });
+    for (const path of Object.keys(footers)) {
+      await page.goto(path);
+      const layout = await page.evaluate(() => {
+        const nav = document.querySelector('.site-footer .footer-nav').getBoundingClientRect();
+        return {
+          viewport: innerWidth,
+          document: document.documentElement.scrollWidth,
+          navLeft: nav.left,
+          navRight: nav.right
+        };
+      });
+      expect(layout.document, `footer overflow on ${path}`).toBe(layout.viewport);
+      expect(layout.navLeft, `footer nav left edge on ${path}`).toBeGreaterThanOrEqual(0);
+      expect(layout.navRight, `footer nav right edge on ${path}`).toBeLessThanOrEqual(layout.viewport);
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/contact.html');
+    await page.locator('.site-footer .footer-nav a', { hasText: 'Culture' }).click();
+    await expect(page).toHaveURL(/\/lab\.html#culture-brain$/);
+    await expect(page.locator('#culture-brain')).toBeInViewport();
+  });
 });
