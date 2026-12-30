@@ -512,19 +512,22 @@ test.describe('Cosmic Drift responsive experience', () => {
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.goto('/');
-    await expect(page.locator('#orbit-map .orbit-node')).toHaveCount(29);
+    await expect(page.locator('#orbit-map .orbit-node')).toHaveCount(30);
     await expect(page.locator('#orbit-map .orbit-edge')).not.toHaveCount(0);
-    await expect(page.locator('.radar-card')).toHaveCount(5);
+    await expect(page.locator('.radar-card')).toHaveCount(6);
+    await expect(page.locator('#radar-grid')).not.toContainText('AI Explained');
+    await expect(page.locator('#radar-grid')).toContainText('Vaibhav Sisinty');
+    await expect(page.locator('#radar-grid')).toContainText('Vivek Mishra');
     await expect(page.locator('#orbit-inspector')).toContainText('Every signal connects.');
     await expect(page.locator('#ai-constellation')).not.toContainText('Gongabu');
 
     await page.locator('[data-orbit-filter="project"]').click();
-    await expect(page.locator('#orbit-status')).toContainText('7 of 29 nodes shown');
+    await expect(page.locator('#orbit-status')).toContainText('7 of 30 nodes shown');
     await page.locator('[data-orbit-filter="all"]').click();
     await page.locator('#orbit-search').fill('visual inspection');
-    await expect(page.locator('#orbit-status')).toContainText('1 of 29 nodes shown for “visual inspection”');
+    await expect(page.locator('#orbit-status')).toContainText('1 of 30 nodes shown for “visual inspection”');
     await page.locator('#orbit-reset').click();
-    await expect(page.locator('#orbit-status')).toHaveText('29 nodes · 85 connections');
+    await expect(page.locator('#orbit-status')).toHaveText('30 nodes · 89 connections');
 
     await page.locator('#orbit-map [data-orbit-node="kinahub"]').click();
     await expect(page.locator('#orbit-inspector h3')).toHaveText('KinaHub');
@@ -567,7 +570,7 @@ test.describe('Cosmic Drift responsive experience', () => {
     await page.goto('/');
     await expect(page.locator('#orbit-map-wrap')).toBeHidden();
     await expect(page.locator('#orbit-directory')).toBeVisible();
-    await expect(page.locator('.orbit-dir-item')).toHaveCount(29);
+    await expect(page.locator('.orbit-dir-item')).toHaveCount(30);
     await page.locator('[data-orbit-filter="tool"]').click();
     await expect(page.locator('.orbit-dir-item')).toHaveCount(9);
     await page.locator('.orbit-dir-item[data-orbit-target="python"]').click();
@@ -578,7 +581,7 @@ test.describe('Cosmic Drift responsive experience', () => {
     await page.locator('.radar-open').first().click();
     await expect(page.locator('#radar-dialog')).toBeVisible();
     await page.locator('#radar-dialog-map').click();
-    await expect(page.locator('.orbit-dir-item[data-orbit-target="ai-explained"]')).toBeFocused();
+    await expect(page.locator('.orbit-dir-item[data-orbit-target="matt-wolfe"]')).toBeFocused();
   });
 
   test('surfaces Culture and The Lab through discovery cards and contextual next links', async ({ page }) => {
