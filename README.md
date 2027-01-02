@@ -45,3 +45,15 @@ The Playwright suite uses the installed Chromium executable and checks responsiv
 ## Hosting
 
 The site is static HTML, CSS, and JavaScript, hosted with GitHub Pages. `.nojekyll` is included. Sentry is initialized from its deferred CDN bundle when available.
+
+---
+
+## Star History
+
+<a href="https://www.star-history.com/?repos=BikramGole%2FBikram&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=BikramGole/Bikram&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=BikramGole/Bikram&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=BikramGole/Bikram&type=date&legend=top-left" />
+ </picture>
+</a>
